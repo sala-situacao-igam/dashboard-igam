@@ -153,6 +153,8 @@ body .nav-site, body .subnav-site{max-width:1760px}
 .cod{display:inline-block;font-size:.72rem;font-weight:700;color:var(--accent);background:var(--grid);border-radius:6px;padding:2px 7px;margin-bottom:6px;align-self:flex-start}
 .cartao{display:flex;flex-direction:column}
 .cartao.inteiro{grid-column:1/-1}
+.tag-calc{margin:-2px 0 8px;font-size:.72rem;color:var(--ink-3)}
+.tag-calc.nova{color:#b36b00;font-weight:600}
 .cartao h2{margin-bottom:4px}
 .pergunta{margin:0 0 12px;color:var(--ink-2);font-size:.82rem;line-height:1.45}
 .tenue{font-weight:400;color:var(--ink-3)}
@@ -191,6 +193,12 @@ body .nav-site, body .subnav-site{max-width:1760px}
 .leg{margin:5px 0 0;font-size:.74rem;color:var(--ink-2)}
 .lista-janela{max-height:240px}
 .lista-janela td{white-space:nowrap}
+/* 01/12/2026: 4.4 e 4.6 em tabela; a lista abre logo abaixo do conteúdo do cartão
+   (sem margin-top:auto, que a empurrava para o fim quando o cartão vizinho é mais alto) */
+.cartao .detalhes.junto{margin-top:0}
+.lista-janela.tab-lista{max-height:320px}
+.lista-janela.tab-lista td{white-space:normal;vertical-align:top}
+.lista-janela.tab-lista td.datas{color:var(--ink-2)}
 @media (max-width:900px){
   .testes,.funil{grid-template-columns:1fr}
   .fluxo{grid-template-columns:1fr}.seta{transform:rotate(90deg);justify-self:center}
@@ -275,7 +283,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
   </nav>
   <div class="cabecalho">
     <h1>Metodologia adotada</h1>
-    <p>Como cada indicador é calculado · revisado em 25/11/2026</p>
+    <p>Como cada indicador é calculado · revisado em 01/12/2026</p>
   </div>
 
   
@@ -295,18 +303,19 @@ body .nav-site, body .subnav-site{max-width:1760px}
   <details class="detalhes" open><summary>Ver estações excluídas (13)</summary>
     <div class="lista-janela" tabindex="0" aria-label="Estações excluídas">
       <table><thead><tr><th>Código</th><th>Chuva</th><th>Nível</th><th>Motivo</th></tr></thead>
-      <tbody><tr><td>40100100</td><td>✓ entra</td><td>✕ fora</td><td>Local de instalação a verificar: instalada no rio são francisco; e não no rio pará</td></tr><tr><td>53511000</td><td>✓ entra</td><td>✕ fora</td><td>Local de instalação a verificar</td></tr><tr><td>54195040</td><td>✓ entra</td><td>✕ fora</td><td>Local de instalação a verificar</td></tr><tr><td>54193050</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (retirada de campo)</td></tr><tr><td>54770100</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (retirada de campo)</td></tr><tr><td>56988550</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (retirada de campo)</td></tr><tr><td>61370000</td><td>✕ fora</td><td>✕ fora</td><td>Danificada em acidente</td></tr><tr><td>61793990</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (estação furtada)</td></tr><tr><td>2042051</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>2043133</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>2044079</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>2142096</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>2142097</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr></tbody></table>
+      <tbody><tr><td>40100100</td><td>✓ entra</td><td>✕ fora</td><td>Local de instalação a verificar: instalada no rio são francisco; e não no rio pará</td></tr><tr><td>53511000</td><td>✓ entra</td><td>✕ fora</td><td>Local de instalação a verificar</td></tr><tr><td>54195040</td><td>✓ entra</td><td>✕ fora</td><td>Local de instalação a verificar</td></tr><tr><td>54193050</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (retirada de campo)</td></tr><tr><td>54770100</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (retirada de campo)</td></tr><tr><td>56988550</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (retirada de campo)</td></tr><tr><td>61370000</td><td>✕ fora</td><td>✕ fora</td><td>Danificada em acidente</td></tr><tr><td>61793990</td><td>✕ fora</td><td>✕ fora</td><td>Desinstalada (estação furtada)</td></tr><tr><td>02042051</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>02043133</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>02044079</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>02142096</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr><tr><td>02142097</td><td>✓ entra</td><td>✕ fora</td><td>Apenas pluviométrica (não mede nível)</td></tr></tbody></table>
     </div>
   </details>
 </section>
-  <section class="glossario" data-area="hidrologia" aria-label="Termos rápidos"><div class="termo"><b>96 leituras/dia</b><span>Uma leitura a cada 15 min em 24 h. É a base do 2.2 e do teste de persistência.</span></div><div class="termo"><b>Leitura coletada</b><span>Chegou à plataforma com valor. Leituras em branco contam só no 2.2.</span></div><div class="termo"><b>Leitura consistida</b><span>Coletada que passou pelos testes do 2.8 e recebeu uma classe.</span></div><div class="termo"><b>Resultado do teste</b><span>O que UM teste concluiu sobre UMA leitura: Válido (avaliou e não viu problema), Suspeito, Inválido ou Não testado (não conseguiu avaliar: faltou a leitura vizinha, o limite calibrado ou a sequência foi cortada por falha). Teste que não vale para a estação (ex.: seção transversal sem cadastro) é não aplicável.</span></div><div class="termo"><b>Classe final da leitura</b><span>Junta os resultados de todos os testes: Inválido se algum teste deu Inválido; Suspeito se algum deu Suspeito; Válido se nenhum marcou e pelo menos 75% dos testes aplicáveis avaliaram a leitura. Não testado nunca é classe final.</span></div><div class="termo"><b>Suspeito por testes insuficientes</b><span>Classe final (tipo de Suspeito) da leitura que nenhum teste marcou, mas que menos de 75% dos testes aplicáveis conseguiram avaliar. Não aparece no resultado de nenhum teste: dentro de cada teste ela está como Válido ou Não testado. Conta como consistida na nota.</span></div><div class="termo"><b>Estação e rede</b><span>Não recebem classe própria. A rede soma as classes finais das leituras de todas as estações, em quantidade de leituras (Figura 11 do relatório); cada estação mostra o percentual das suas leituras em cada classe final (Figura 13).</span></div><div class="termo"><b>Teste realizado (3/4)</b><span>Coluna ‘Testes realiz.’ da aba Testes de consistência: quantos testes avaliaram pelo menos 75% das leituras da estação no período. Não aparece nas figuras do relatório e não altera a classe das leituras.</span></div></section>
+  <section class="glossario" data-area="hidrologia" aria-label="Termos rápidos"><div class="termo"><b>96 leituras/dia</b><span>Uma leitura a cada 15 min em 24 h. É a base do 2.2 e do teste de persistência.</span></div><div class="termo"><b>Leitura coletada</b><span>Chegou à plataforma com valor. No cálculo antigo, leituras em branco contam só no 2.2; no cálculo atualizado, também contam como não recebidas no 2.1.</span></div><div class="termo"><b>Leitura consistida</b><span>Coletada que passou pelos testes do 2.8 e recebeu uma classe.</span></div><div class="termo"><b>Resultado do teste</b><span>O que UM teste concluiu sobre UMA leitura: Válido (avaliou e não viu problema), Suspeito, Inválido ou Não testado (não conseguiu avaliar: faltou a leitura vizinha, o limite calibrado ou a sequência foi cortada por falha). Teste que não vale para a estação (ex.: seção transversal sem cadastro) é não aplicável.</span></div><div class="termo"><b>Classe final da leitura</b><span>Junta os resultados de todos os testes: Inválido se algum teste deu Inválido; Suspeito se algum deu Suspeito; Válido se nenhum marcou e pelo menos 75% dos testes aplicáveis avaliaram a leitura. Não testado nunca é classe final.</span></div><div class="termo"><b>Suspeito por testes insuficientes</b><span>Classe final (tipo de Suspeito) da leitura que nenhum teste marcou, mas que menos de 75% dos testes aplicáveis conseguiram avaliar. Não aparece no resultado de nenhum teste: dentro de cada teste ela está como Válido ou Não testado. Conta como consistida na nota.</span></div><div class="termo"><b>Estação e rede</b><span>Não recebem classe própria. A rede soma as classes finais das leituras de todas as estações, em quantidade de leituras (Figura 11 do relatório); cada estação mostra o percentual das suas leituras em cada classe final (Figura 13).</span></div><div class="termo"><b>Teste realizado (3/4)</b><span>Coluna ‘Testes realiz.’ da aba Testes de consistência: quantos testes avaliaram pelo menos 75% das leituras da estação no período. Não aparece nas figuras do relatório e não altera a classe das leituras.</span></div></section>
 
   <div data-area="hidrologia">
     <p class="grupo-tit">Hidrologia</p>
     <div class="grade">
 <section class="cartao" data-area="hidrologia">
-  <span class="cod">2.1</span>
+  <span class="cod">2.1 · cálculo antigo</span>
   <h2>Atraso na transmissão</h2>
+  <p class="tag-calc">Usado na aba "Contrato de Gestão" e no relatório já enviado</p>
   <p class="pergunta">O dado chega a tempo? Mede a demora entre a última leitura do pacote e o envio pelo satélite.</p>
   <div class="fluxo">
     <div class="passo"><small>Fonte</small><p>API ANA (rota detalhada)</p></div><span class="seta">→</span>
@@ -322,8 +331,9 @@ body .nav-site, body .subnav-site{max-width:1760px}
 </section>
 
 <section class="cartao span2" data-area="hidrologia">
-  <span class="cod">2.2</span>
+  <span class="cod">2.2 · cálculo antigo</span>
   <h2>Disponibilidade de dados</h2>
+  <p class="tag-calc">Usado na aba "Contrato de Gestão" e no relatório já enviado</p>
   <p class="pergunta">Quantas das leituras esperadas realmente chegaram com valor?</p>
   <div class="fluxo">
     <div class="passo"><small>Fonte</small><p>API Dados históricos (webservice)</p></div><span class="seta">→</span>
@@ -338,6 +348,70 @@ body .nav-site, body .subnav-site{max-width:1760px}
   <details class="detalhes"><summary>Saiba mais</summary>
     <ul><li>Nível e chuva são calculados separadamente.</li>
         <li>O último dia da série ainda não terminou, então o esperado é proporcional à hora da última leitura.</li></ul></details>
+</section>
+
+
+<section class="cartao inteiro" data-area="hidrologia">
+  <span class="cod">2.1 · cálculo atualizado</span>
+  <h2>Transmissão sem atraso, contada por dado</h2>
+  <p class="tag-calc nova">Aba temporária "2.1 e 2.2 · cálculo atualizado" · em validação</p>
+  <p class="pergunta">De todos os dados que cada estação deveria ter transmitido, quantos chegaram à base da ANA em até 30 minutos?</p>
+  <div class="fluxo">
+    <div class="passo"><small>Fonte</small><p>API HidroWebService da ANA (rota detalhada): data da medição e data de chegada</p></div><span class="seta">→</span>
+    <div class="passo"><small>Cálculo</small><p>Cada horário de 15 min × cada variável da estação = 1 dado previsto</p></div><span class="seta">→</span>
+    <div class="passo"><small>Resultado</small><p>Sem atraso ÷ previstos</p></div>
+  </div>
+  <p class="formula">2.1 = dados recebidos sem atraso ÷ dados previstos × 100</p>
+  <div class="criterios">
+    <span class="crit"><span class="ic ok">✓</span>Sem atraso: chegou até 30 min após a referência</span>
+    <span class="crit"><span class="ic erro">✕</span>Com atraso: chegou depois disso</span>
+    <span class="crit"><span class="ic info">○</span>Não recebido: horário sem valor</span>
+  </div>
+  <div class="testes">
+    <div class="teste"><h3>O que é previsto</h3><ol>
+      <li><b>Grade de 15 em 15 min:</b> 96 horários por dia para cada variável.</li>
+      <li><b>Variáveis pelo tipo da estação:</b> Plu = chuva; Flu = cota; Plu e Flu = chuva e cota, contadas separadamente. A vazão não entra (é calculada pela ANA a partir da cota).</li>
+      <li><b>Todas as estações da rede</b>, menos as excluídas (desinstaladas ou com local de instalação a verificar, por variável). Estação que não transmite entra com todos os dados como não recebidos.</li>
+      <li><b>Período:</b> a partir de 11/08/2026, a data mais antiga guardada da API (a captura atual guarda os últimos 30 dias).</li>
+    </ol></div>
+    <div class="teste"><h3>Quando o dado conta como recebido e no prazo</h3><ol>
+      <li><b>Recebido</b> = valor preenchido. Valor em branco é não recebido, mesmo que o registro exista. Valores "Suspeito" ou "Ruim" contam como recebidos (a qualidade é objeto do 2.8).</li>
+      <li><b>Chegada</b> = a primeira vez que o dado chegou preenchido. Correções posteriores da ANA não transformam em atrasado um dado que chegou no prazo.</li>
+      <li><b>Referência do atraso</b> = o último horário do pacote. As estações transmitem pacotes de 4 horários; a composição de cada estação é identificada nos dados dos últimos 30 dias (minuto final presente em pelo menos 80% dos pacotes). Ex.: pacote 00:45, 01:00, 01:15 e 01:30 → todos no prazo se chegarem até 02:00. Sem composição identificada, a referência é o horário de cada medição.</li>
+      <li><b>Chegada registrada antes da medição</b> (relógio da estação): conta como sem atraso e é registrada no log.</li>
+    </ol></div>
+  </div>
+  <details class="detalhes"><summary>Saiba mais</summary>
+    <ul>
+      <li><b>Dia da rodada e data de corte:</b> um dado só entra no previsto depois que o prazo dele venceu. Ex.: com o pacote terminando às 23:30, o prazo é 00:00 do dia seguinte. Por isso, para fechar um dia inteiro, é preciso usar os dados consultados depois da madrugada do dia seguinte.</li>
+      <li><b>Diferença para o cálculo antigo:</b> o antigo contava pacotes (24 por dia por estação), só das estações que enviaram algum pacote, e um pacote no prazo contava inteiro mesmo com chuva ou cota em branco.</li>
+      <li>Também se mostra quantas estações enviaram algum dado no período.</li>
+    </ul></details>
+</section>
+
+<section class="cartao inteiro" data-area="hidrologia">
+  <span class="cod">2.2 · cálculo atualizado</span>
+  <h2>Disponibilidade de dados, contada por dado</h2>
+  <p class="tag-calc nova">Aba temporária "2.1 e 2.2 · cálculo atualizado" · em validação</p>
+  <p class="pergunta">De todos os dados previstos, quantos existem na série histórica com valor?</p>
+  <div class="fluxo">
+    <div class="passo"><small>Fonte</small><p>API Dados históricos (série de cada estação)</p></div><span class="seta">→</span>
+    <div class="passo"><small>Cálculo</small><p>Mesma grade de 15 min e mesmas variáveis pelo tipo do 2.1</p></div><span class="seta">→</span>
+    <div class="passo"><small>Resultado</small><p>Recebidos ÷ previstos (rede, por variável e por estação)</p></div>
+  </div>
+  <p class="formula">2.2 = dados recebidos ÷ dados previstos × 100</p>
+  <div class="criterios">
+    <span class="crit"><span class="ic ok">✓</span>Recebido: horário com valor (no prazo ou atrasado)</span>
+    <span class="crit"><span class="ic info">○</span>Zero na chuva = não choveu (recebido)</span>
+    <span class="crit"><span class="ic erro">✕</span>Em branco = falha (não recebido)</span>
+  </div>
+  <details class="detalhes"><summary>Saiba mais</summary>
+    <ul>
+      <li>Leitura fora da grade de 15 min conta uma única vez no horário de 15 min correspondente.</li>
+      <li><b>Dia da rodada:</b> o previsto vai até o horário da rodada (ex.: rodada às 12:00 → 48 previstos naquele dia). Os demais dias têm 96 previstos, inclusive o dia em que uma estação parou de transmitir.</li>
+      <li>Estação que não transmite entra com 0%.</li>
+      <li>O 2.2 não usa a hora de chegada: o atraso é medido só no 2.1.</li>
+    </ul></details>
 </section>
 
 <section class="cartao inteiro" data-area="hidrologia">
@@ -425,7 +499,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
     <span class="crit"><span class="ic info">▦</span>Fonte: Controle de Melhorias</span>
     <span class="crit"><span class="ic alerta">●</span>Nota a partir de out/2026 (1º PA sem nota)</span>
   </div>
-  <details class="detalhes" open><summary>Melhorias (12)</summary><ul><li>Automação do relatório <span class="tenue">· em uso</span></li><li>Automação da ingestão de dados das estações telemétricas ANA <span class="tenue">· em uso</span></li><li>Automação da ingestão de dados do SIMGE <span class="tenue">· em uso</span></li><li>Automação das análises e apresentação dos indicadores no Dashboard <span class="tenue">· em uso</span></li><li>Desenvolvimento de ferramenta própria para confecção dos produtos meteorológicos <span class="tenue">· em uso</span></li><li>Desenvolvimento de aplicativo para otimização de rotograma (campo hidrometria) <span class="tenue">· em desenvolvimento</span></li><li>Desenvolvimento de um portal próprio para controle de rotinas e avisos <span class="tenue">· em uso</span></li><li>Alteração do horário do desenvolvimento da previsão <span class="tenue">· em uso</span></li><li>Ferramenta de cadastro dos observadores <span class="tenue">· em uso</span></li><li>Uso de dados brutos para confecção do produto &quot;Previsão do Tempo de Reservatórios&quot; <span class="tenue">· em uso</span></li><li>Implatação de novas páginas às ferramentas de meteorologia <span class="tenue">· em uso</span></li><li>Desenvolvimento de plataforma interna para para acompanhamento geral do projeto <span class="tenue">· em uso</span></li></ul></details>
+  <details class="detalhes junto" open><summary>Melhorias (12)</summary><div class="lista-janela tab-lista" tabindex="0" aria-label="Melhorias"><table><thead><tr><th>Melhoria</th><th>Situação</th></tr></thead><tbody><tr><td>Automação do relatório</td><td>em uso</td></tr><tr><td>Automação da ingestão de dados das estações telemétricas ANA</td><td>em uso</td></tr><tr><td>Automação da ingestão de dados do SIMGE</td><td>em uso</td></tr><tr><td>Automação das análises e apresentação dos indicadores no Dashboard</td><td>em uso</td></tr><tr><td>Desenvolvimento de ferramenta própria para confecção dos produtos meteorológicos</td><td>em uso</td></tr><tr><td>Desenvolvimento de aplicativo para otimização de rotograma (campo hidrometria)</td><td>em desenvolvimento</td></tr><tr><td>Desenvolvimento de um portal próprio para controle de rotinas e avisos</td><td>em uso</td></tr><tr><td>Alteração do horário do desenvolvimento da previsão</td><td>em uso</td></tr><tr><td>Ferramenta de cadastro dos observadores</td><td>em uso</td></tr><tr><td>Uso de dados brutos para confecção do produto &quot;Previsão do Tempo de Reservatórios&quot;</td><td>em uso</td></tr><tr><td>Implatação de novas páginas às ferramentas de meteorologia</td><td>em uso</td></tr><tr><td>Desenvolvimento de plataforma interna para para acompanhamento geral do projeto</td><td>em uso</td></tr></tbody></table></div></details>
 </section>
 <section class="cartao" data-area="meteorologia">
   <span class="cod">4.6</span>
@@ -436,7 +510,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
     <span class="crit"><span class="ic info">▦</span>Fonte: planilha de Produtos especiais</span>
     <span class="crit"><span class="ic alerta">●</span>Nota a partir de out/2026 (1º PA sem nota)</span>
   </div>
-  <details class="detalhes" open><summary>Produtos (36)</summary><ul><li>Previsão do Tempo ENAMED <span class="tenue">· 13/09/2026</span></li><li>Aviso Meteorológico de Temperaturas Elevadas <span class="tenue">· 28/09/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 01/10/2026</span></li><li>Aviso Meteorológico de Acumulados Significativos <span class="tenue">· 02/10/2026</span></li><li>Previsão do Tempo para Nova Lima <span class="tenue">· 02/10/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 05/10/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 06/10/2026</span></li><li>Previsão do Tempo para Nova Lima <span class="tenue">· 07/10/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 08/10/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 08/10/2026</span></li><li>Aviso Meteorológico de Tempestade Severa <span class="tenue">· 14/10/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 15/10/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 19/10/2026</span></li><li>Tendência Quinzenal <span class="tenue">· 19/10/2026</span></li><li>Aviso Meteorológico de Umidade Mínima <span class="tenue">· 22/10/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 22/10/2026</span></li><li>Aviso Meteorológico de Tempestade Severa <span class="tenue">· 23/10/2026</span></li><li>Tendência Quinzenal <span class="tenue">· 26/10/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 29/10/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 29/10/2026</span></li><li>Tendência Quinzenal <span class="tenue">· 02/11/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 05/11/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 05/11/2026</span></li><li>Previsao ENEM 2026 <span class="tenue">· 06/11/2026</span></li><li>Previsao ENEM 2026 <span class="tenue">· 08/11/2026</span></li><li>Tendência Quinzenal <span class="tenue">· 09/11/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 12/11/2026</span></li><li>Umidade Relativa do Ar Mínima <span class="tenue">· 12/11/2026</span></li><li>Previsao ENEM 2026 <span class="tenue">· 13/11/2026</span></li><li>Previsao ENEM 2026 <span class="tenue">· 15/11/2026</span></li><li>Tendência Quinzenal <span class="tenue">· 16/11/2026</span></li><li>Aviso Meteorológico de Acumulados Significativos <span class="tenue">· 18/11/2026</span></li><li>Previsão do Tempo para Reservatórios <span class="tenue">· 19/11/2026</span></li><li>Previsão do Triangulo (Solicitação) <span class="tenue">· 19/11/2026</span></li><li>Aviso Meteorológico de Acumulados Significativos <span class="tenue">· 23/11/2026</span></li><li>Tendência Quinzenal <span class="tenue">· 23/11/2026</span></li></ul></details>
+  <details class="detalhes junto" open><summary>Produtos (39)</summary><div class="lista-janela tab-lista" tabindex="0" aria-label="Produtos especiais"><table><thead><tr><th>Produto</th><th>Datas</th></tr></thead><tbody><tr><td>Previsão do Tempo ENAMED</td><td class="datas">13/09/2026</td></tr><tr><td>Aviso Meteorológico de Temperaturas Elevadas</td><td class="datas">28/09/2026</td></tr><tr><td>Previsão do Tempo para Reservatórios</td><td class="datas">01/10/2026, 08/10/2026, 15/10/2026, 22/10/2026, 29/10/2026, 05/11/2026, 12/11/2026, 19/11/2026, 26/11/2026</td></tr><tr><td>Aviso Meteorológico de Acumulados Significativos</td><td class="datas">02/10/2026, 18/11/2026, 23/11/2026</td></tr><tr><td>Previsão do Tempo para Nova Lima</td><td class="datas">02/10/2026, 07/10/2026</td></tr><tr><td>Umidade Relativa do Ar Mínima</td><td class="datas">05/10/2026, 06/10/2026, 08/10/2026, 19/10/2026, 29/10/2026, 05/11/2026, 12/11/2026, 26/11/2026</td></tr><tr><td>Aviso Meteorológico de Tempestade Severa</td><td class="datas">14/10/2026, 23/10/2026</td></tr><tr><td>Tendência Quinzenal</td><td class="datas">19/10/2026, 26/10/2026, 02/11/2026, 09/11/2026, 16/11/2026, 23/11/2026</td></tr><tr><td>Aviso Meteorológico de Umidade Mínima</td><td class="datas">22/10/2026</td></tr><tr><td>Previsao ENEM 2026</td><td class="datas">06/11/2026, 08/11/2026, 13/11/2026, 15/11/2026</td></tr><tr><td>Previsão do Triangulo (Solicitação)</td><td class="datas">19/11/2026</td></tr><tr><td>Aviso de acumulado significativo</td><td class="datas">29/11/2026</td></tr></tbody></table></div></details>
 </section>
 </div>
   </div>
