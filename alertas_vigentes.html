@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <!--
   Painel público de alertas vigentes (v1.3 — 04/12/2026): layout para videowall (escala com a altura da tela),
-  alertas mais recentes em cima em todos os grupos, grupos recolhíveis (lembrados no navegador), selo NOVO (< 15 min).
+  alertas mais recentes em cima em todos os grupos, grupos recolhíveis (lembrados no navegador), selo NOVO (< 15 min),
+  divisória arrastável entre mapa e lista (largura lembrada no navegador; duplo clique volta ao padrão).
   Dados: API pública somente leitura (projeto Apps Script "PainelPublico", sem e-mails), lida a cada 60 s.
   Mapa: OpenStreetMap só dentro de Minas, estados vizinhos e as 25 cidades de referência da ferramenta de Alertas.
   Contornos: arquivos publicados em sala-situacao-igam.github.io/ferramentas-meteorologia (mesmos da ferramenta).
@@ -35,7 +36,13 @@ header h1 small{display:block;font:400 calc(var(--fs)*.9) Barlow;opacity:.75}
 .relogio{text-align:right;font-size:calc(var(--fs)*.9)}
 .relogio b{font:700 calc(var(--fs)*2.1) 'Barlow Semi Condensed';display:block;line-height:1}
 .status{font-size:calc(var(--fs)*.8);opacity:.8}.status.erro{color:#ffb4ae;opacity:1}
-main{display:grid;grid-template-columns:1fr clamp(380px,28vw,900px);height:calc(100% - var(--hdr))}
+main{display:grid;grid-template-columns:1fr 10px var(--lado,clamp(380px,28vw,900px));height:calc(100% - var(--hdr))}
+/* divisória arrastável entre o mapa e a lista (duplo clique volta ao tamanho padrão) */
+.divisor{cursor:col-resize;background:#e3e9ee;border-left:1px solid var(--line);border-right:1px solid var(--line);position:relative;touch-action:none;z-index:500}
+.divisor::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:56px;margin-top:-28px;border-radius:3px;background:repeating-linear-gradient(#9aabb7 0 2px,transparent 2px 6px)}
+.divisor:hover,.divisor.arrastando{background:#cfe0ec}
+body.arrastando{cursor:col-resize;user-select:none}
+body.arrastando #mapa{pointer-events:none}
 #mapa{background:#fff}
 .leaflet-container{font-family:Barlow,system-ui,sans-serif}
 .mun{transition:fill-opacity .2s}
@@ -49,7 +56,7 @@ main{display:grid;grid-template-columns:1fr clamp(380px,28vw,900px);height:calc(
 .caixa i{width:1.2em;height:.9em;border-radius:3px;display:inline-block;border:1px solid #0003}
 .vazio-mapa{font-size:14px;font-weight:600}
 .btn-mg{background:#fff;border:0;width:34px;height:30px;font:700 12px Barlow;color:var(--accent);cursor:pointer}
-aside{background:#f6f8fa;border-left:1px solid var(--line);overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
+aside{background:#f6f8fa;overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
 .grupo{margin-bottom:1vh}
 .grupo h2{all:unset;box-sizing:border-box;font:600 calc(var(--fs)*1.15) 'Barlow Semi Condensed';text-transform:uppercase;letter-spacing:.5px;padding:.55em .7em;display:flex;align-items:center;gap:.6em;width:100%;cursor:pointer;border-radius:8px;background:#fff;border:1px solid var(--line);margin-bottom:.6vh}
 .grupo h2:hover{border-color:var(--focus)}
@@ -71,6 +78,7 @@ aside{background:#f6f8fa;border-left:1px solid var(--line);overflow:auto;padding
 @media (max-width:900px){
   header{height:auto;flex-wrap:wrap;padding:8px 12px}
   main{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}
+  .divisor{display:none}
   aside{border-left:0;border-top:1px solid var(--line)}
 }
 </style>
@@ -84,6 +92,7 @@ aside{background:#f6f8fa;border-left:1px solid var(--line);overflow:auto;padding
 </header>
 <main>
   <div id="mapa" aria-label="Mapa de Minas Gerais com os municípios em alerta"></div>
+  <div class="divisor" id="divisor" role="separator" aria-orientation="vertical" title="Arraste para aumentar ou diminuir o mapa · duplo clique volta ao padrão"></div>
   <aside id="lista"></aside>
 </main>
 
@@ -99,7 +108,7 @@ var NOVO_MS=15*60000;   // selo "NOVO" nos alertas emitidos há menos de 15 min
 var CIDADES_REF=['Almenara','Barbacena','Belo Horizonte','Buritis','Campos Altos','Carneirinho','Curvelo','Diamantina','Divinópolis',
   'Extrema','Governador Valadares','Ipatinga','Itamonte','Januária','Juiz de Fora','Manhuaçu','Montes Claros','Paracatu','Patos de Minas',
   'Pirapora','Poços de Caldas','Teófilo Otoni','Uberaba','Uberlândia','Viçosa'];   // = CIDADES_REF da ferramenta de Alertas
-var UF_TELA=[['MT',-51.18,-14.494],['GO',-49.744,-16.279],['DF',-47.797,-15.7755],['BA',-40.865,-14.794],['MS',-51.0,-20.45],['SP',-48.785,-21.709],['RJ',-42.536,-22.359],['ES',-40.361,-19.342]];
+var UF_TELA=[['MT',-51.18,-14.494],['GO',-49.744,-16.279],['DF',-47.797,-15.7755],['BA',-40.865,-14.794],['MS',-51.4,-19.75],['SP',-48.785,-21.709],['RJ',-42.536,-22.359],['ES',-40.361,-19.342]];
 /* ============================== */
 
 var q=new URLSearchParams(location.search);
@@ -120,6 +129,23 @@ function guardarFechados(){try{localStorage.setItem('alertasVigentesFechados',JS
 $('btnTela').onclick=function(){var d=document;if(d.fullscreenElement){d.exitFullscreen();}else if(d.documentElement.requestFullscreen){d.documentElement.requestFullscreen();}};
 document.addEventListener('fullscreenchange',function(){$('btnTela').textContent=document.fullscreenElement?'✕ Sair da tela cheia':'⛶ Tela cheia';setTimeout(function(){map.invalidateSize();},200);});
 window.addEventListener('resize',function(){setTimeout(function(){map.invalidateSize();},200);});
+// largura da lista: arrastar a divisória; lembrada neste navegador
+(function(){
+  var main=document.querySelector('main'),div=$('divisor'),CHAVE='alertasVigentesLargura';
+  function aplicar(px){
+    if(px==null){main.style.removeProperty('--lado');}
+    else{px=Math.max(260,Math.min(px,main.clientWidth-320));main.style.setProperty('--lado',px+'px');}
+    map.invalidateSize();
+  }
+  try{var g=parseFloat(localStorage.getItem(CHAVE));if(g){aplicar(g);map.fitBounds(MG_BOUNDS);}}catch(e){}
+  var ativo=false;
+  div.addEventListener('pointerdown',function(e){ativo=true;div.setPointerCapture(e.pointerId);div.classList.add('arrastando');document.body.classList.add('arrastando');e.preventDefault();});
+  div.addEventListener('pointermove',function(e){if(!ativo)return;var r=main.getBoundingClientRect();aplicar(r.right-e.clientX-5);});
+  div.addEventListener('pointerup',function(){if(!ativo)return;ativo=false;div.classList.remove('arrastando');document.body.classList.remove('arrastando');
+    map.fitBounds(MG_BOUNDS);   // recentraliza Minas no novo tamanho do mapa
+    var v=main.style.getPropertyValue('--lado');try{if(v)localStorage.setItem(CHAVE,parseFloat(v));}catch(e){}});
+  div.addEventListener('dblclick',function(){aplicar(null);map.fitBounds(MG_BOUNDS);try{localStorage.removeItem(CHAVE);}catch(e){}});
+})();
 
 /* ---------------- mapa base ---------------- */
 var MG_BOUNDS=L.latLngBounds([-22.95,-51.1],[-14.2,-39.8]);
