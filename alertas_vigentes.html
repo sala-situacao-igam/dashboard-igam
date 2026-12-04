@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alertas Meteorológicos Vigentes — Minas Gerais</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<!--
+  Painel público de alertas vigentes (v1.1 — 04/12/2026)
+  Dados: API pública somente leitura (projeto Apps Script "PainelPublico", sem e-mails), lida a cada 60 s.
+  Mapa: OpenStreetMap só dentro de Minas, estados vizinhos e as 25 cidades de referência da ferramenta de Alertas.
+  Contornos: arquivos publicados em sala-situacao-igam.github.io/ferramentas-meteorologia (mesmos da ferramenta).
+  Cores = página de plantão (alertas/app-drive.js → classeDoAlerta): vigente amarelo | perto de vencer (≤ 30 min) laranja | vencido vermelho.
+  Vencidos: só os que venceram HOJE (a partir de 00:00, Brasília). A lista zera à meia-noite.
+  VÍNCULO: se mudar classeDoAlerta, CIDADES_REF ou as cores na ferramenta, atualizar aqui.
+-->
+<style>
+:root{--nav:#12384f;--accent:#1872ad;--line:#d4dee5;--text:#20313d;--muted:#6d7e89;
+  --active:#f1c34d;--expiring:#f29f54;--expired:#d9534f;--focus:#1872ad}
+*{box-sizing:border-box}button{font-family:inherit}
+html,body{margin:0;height:100%;font-family:Barlow,system-ui,sans-serif;color:var(--text);background:#e9eff3}
+header{background:var(--nav);color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;height:58px}
+header h1{font:600 19px 'Barlow Semi Condensed',sans-serif;margin:0}
+header h1 small{display:block;font:400 12px Barlow;opacity:.75}
+.relogio{margin-left:auto;text-align:right;font-size:13px}
+.relogio b{font-size:17px;display:block}
+.status{font-size:11px;opacity:.8}.status.erro{color:#ffb4ae;opacity:1}
+main{display:grid;grid-template-columns:1fr 380px;height:calc(100% - 58px)}
+#mapa{background:#fff}
+.leaflet-container{font-family:Barlow,system-ui,sans-serif}
+.mun{transition:fill-opacity .2s}
+.cid{background:none;border:0}
+.cid i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;border:1px solid #1f2328}
+.cid span{position:absolute;left:50%;top:5px;transform:translateX(-50%);white-space:nowrap;font:700 11px Arial,"Liberation Sans",sans-serif;color:#092b6a;
+  text-shadow:-1.5px 0 #fff,1.5px 0 #fff,0 -1.5px #fff,0 1.5px #fff,-1px -1px #fff,1px 1px #fff,-1px 1px #fff,1px -1px #fff}
+.uf span{font:700 13px Arial,sans-serif;color:#2f3640;text-shadow:-1.5px 0 #fff,1.5px 0 #fff,0 -1.5px #fff,0 1.5px #fff}
+.caixa{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.14);padding:9px 12px;font-size:13px}
+.caixa div{display:flex;align-items:center;gap:8px;margin:3px 0}
+.caixa i{width:16px;height:12px;border-radius:3px;display:inline-block;border:1px solid #0003}
+.vazio-mapa{font-size:14px;font-weight:600}
+.btn-mg{background:#fff;border:0;width:34px;height:30px;font:700 12px Barlow;color:var(--accent);cursor:pointer}
+aside{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:14px}
+.grupo h2{font:600 14px 'Barlow Semi Condensed';text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.grupo:first-child h2{margin-top:0}
+.grupo h2 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.grupo h2 .n{margin-left:auto;color:var(--muted);font-weight:500}
+.grupo .vazio{font-size:13px;color:var(--muted);padding:2px 0 6px}
+.card{border:1px solid var(--line);border-left:6px solid var(--active);border-radius:9px;padding:9px 11px;margin-bottom:8px;cursor:pointer;background:#fff}
+.card:hover,.card.on{box-shadow:0 0 0 2px var(--focus)}
+.card.expiring{border-left-color:var(--expiring)}
+.card.expired{border-left-color:var(--expired);background:#fdf3f2}
+.card .t{font-weight:700;font-size:14px}.card .f{font-size:13px;margin-top:2px}
+.card .h{font-size:12.5px;color:var(--muted);margin-top:3px}.card .r{font-weight:600;color:var(--text)}
+.card .c{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.dica b{display:block;margin-bottom:2px}
+@media (max-width:900px){
+  header{height:auto;flex-wrap:wrap;padding:8px 12px}
+  main{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alertas Meteorológicos Vigentes — Minas Gerais<small>Sala de Situação · IGAM / SIMGE</small></h1>
+  <div class="relogio"><b id="clock">--:--</b><span class="status" id="status">Carregando…</span></div>
+</header>
+<main>
+  <div id="mapa" aria-label="Mapa de Minas Gerais com os municípios em alerta"></div>
+  <aside id="lista"></aside>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* ======== CONFIGURAÇÃO ======== */
+// URL do Web App público (projeto Apps Script "PainelPublico", termina em /exec). Teste sem publicar: ?api=URL
+var API_URL='https://script.google.com/macros/s/AKfycbwP2WbNGjwPgJqWiA6XzVLSkSiTauPrQgkBqNE1bslwflj_Upp9THaOjz2oX71epwW7/exec';
+var DADOS='https://sala-situacao-igam.github.io/ferramentas-meteorologia/';   // contornos (mesmos da ferramenta)
+var BUSCA_MS=60000, REPINTA_MS=30000, PERTO_MS=30*60000;
+var CIDADES_REF=['Almenara','Barbacena','Belo Horizonte','Buritis','Campos Altos','Carneirinho','Curvelo','Diamantina','Divinópolis',
+  'Extrema','Governador Valadares','Ipatinga','Itamonte','Januária','Juiz de Fora','Manhuaçu','Montes Claros','Paracatu','Patos de Minas',
+  'Pirapora','Poços de Caldas','Teófilo Otoni','Uberaba','Uberlândia','Viçosa'];   // = CIDADES_REF da ferramenta de Alertas
+var UF_TELA=[['MT',-51.18,-14.494],['GO',-49.744,-16.279],['DF',-47.797,-15.7755],['BA',-40.865,-14.794],['MS',-51.0,-20.45],['SP',-48.785,-21.709],['RJ',-42.536,-22.359],['ES',-40.361,-19.342]];
+/* ============================== */
+
+var q=new URLSearchParams(location.search);
+if(q.get('api'))API_URL=q.get('api');
+if(q.get('dados'))DADOS=q.get('dados');
+var DEMO=q.has('demo');
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var FUSO='America/Sao_Paulo';
+var fmtH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,hour:'2-digit',minute:'2-digit'});
+var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function inicioHoje(){return new Date(new Intl.DateTimeFormat('en-CA',{timeZone:FUSO}).format(new Date())+'T00:00:00-03:00').getTime();}
+var state={alertas:[],foco:null,ok:false,ultima:0};
+
+/* ---------------- mapa base ---------------- */
+var MG_BOUNDS=L.latLngBounds([-22.95,-51.1],[-14.2,-39.8]);
+var map=L.map('mapa',{zoomSnap:0.25,minZoom:5.5,maxZoom:12,maxBounds:MG_BOUNDS.pad(0.5),attributionControl:true});
+map.fitBounds(MG_BOUNDS);
+map.createPane('osm').style.zIndex=200;
+map.createPane('mascara').style.zIndex=300;
+map.createPane('estados').style.zIndex=350;
+map.createPane('mun').style.zIndex=400;
+map.createPane('cid').style.zIndex=620;
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{pane:'osm',maxZoom:19,
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+var BotaoMG=L.Control.extend({options:{position:'topleft'},onAdd:function(){var d=L.DomUtil.create('div','leaflet-bar');
+  var b=L.DomUtil.create('button','btn-mg',d);b.textContent='MG';b.title='Mapa inteiro';
+  L.DomEvent.on(b,'click',function(e){L.DomEvent.stop(e);map.fitBounds(MG_BOUNDS);});return d;}});
+new BotaoMG().addTo(map);
+var leg=L.control({position:'bottomleft'});
+leg.onAdd=function(){var d=L.DomUtil.create('div','caixa');d.innerHTML='<div><i style="background:var(--active)"></i>Alerta vigente</div>'+
+  '<div><i style="background:var(--expiring)"></i>Perto de vencer (≤ 30 min)</div><div><i style="background:var(--expired)"></i>Vencido hoje</div>';return d;};
+leg.addTo(map);
+var vaz=L.control({position:'topright'});
+vaz.onAdd=function(){var d=L.DomUtil.create('div','caixa vazio-mapa');d.id='vazioMapa';d.style.display='none';d.textContent='Nenhum alerta vigente no momento.';return d;};
+vaz.addTo(map);
+
+function carregar(url){return new Promise(function(ok,falha){var s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=function(){falha(new Error(url));};document.head.appendChild(s);});}
+
+var munLayer=null,camadaPorNome=new Map(),featurePorNome=new Map();
+var ESTILO_BASE={pane:'mun',color:'#8a9aa5',weight:0.5,opacity:0.8,fillColor:'#ffffff',fillOpacity:0};
+var COR={alerted:['#f1c34d','#7a5200'],expiring:['#f29f54','#8a4a0c'],expired:['#d9534f','#6e1717']};
+
+carregar(DADOS+'alertas/data/municipios.js').then(function(){
+  var GEO=window.MUNICIPIOS_MG;
+  GEO.features.forEach(function(f){featurePorNome.set(f.properties.nome,f);});
+  munLayer=L.geoJSON(GEO,{style:function(){return ESTILO_BASE;},
+    onEachFeature:function(f,l){camadaPorNome.set(f.properties.nome,l);
+      l.on('mouseover',function(e){l.bindTooltip(dica(f.properties.nome),{sticky:true,className:'dica'}).openTooltip(e.latlng);});
+      l.on('mouseout',function(){l.closeTooltip();l.unbindTooltip();});
+    }}).addTo(map);
+  // 25 cidades de referência (ponto branco + nome, tamanho fixo na tela, como na ferramenta)
+  CIDADES_REF.forEach(function(n){var f=featurePorNome.get(n);if(!f)return;
+    L.marker([f.properties.label_lat,f.properties.label_lon],{pane:'cid',interactive:false,keyboard:false,
+      icon:L.divIcon({className:'cid',html:'<i></i><span>'+esc(n)+'</span>',iconSize:[0,0]})}).addTo(map);});
+  UF_TELA.forEach(function(u){L.marker([u[2],u[1]],{pane:'cid',interactive:false,keyboard:false,
+    icon:L.divIcon({className:'cid uf',html:'<span>'+u[0]+'</span>',iconSize:[0,0]})}).addTo(map);});
+  pintar();
+}).catch(function(){status('Não foi possível carregar o mapa de municípios',true);});
+
+carregar(DADOS+'alertas/data/mesorregioes.js').then(function(){
+  L.geoJSON(window.MESORREGIOES_MG,{pane:'estados',interactive:false,style:{color:'#4b5d69',weight:1.3,fill:false}}).addTo(map);
+}).catch(function(){});
+
+// estados vizinhos + máscara branca fora de Minas (o mapa base só aparece dentro do estado, como na ferramenta)
+carregar(DADOS+'tempo-severo/data/brasil_estados.js').then(function(){
+  var E=window.BRASIL_ESTADOS,mg=E.features.filter(function(f){return f.properties.UF==='MG';})[0];
+  L.geoJSON({type:'FeatureCollection',features:E.features.filter(function(f){return f.properties.UF!=='MG';})},
+    {pane:'estados',interactive:false,style:{color:'#000',weight:0.9,fill:false}}).addTo(map);
+  if(mg){
+    var aneis=mg.geometry.type==='Polygon'?[mg.geometry.coordinates[0]]:mg.geometry.coordinates.map(function(p){return p[0];});
+    var mundo=[[-90,-180],[-90,180],[90,180],[90,-180]];
+    L.polygon([mundo].concat(aneis.map(function(r){return r.map(function(c){return[c[1],c[0]];});})),
+      {pane:'mascara',interactive:false,stroke:false,fillColor:'#ffffff',fillOpacity:1}).addTo(map);
+    L.geoJSON(mg,{pane:'estados',interactive:false,style:{color:'#2b3a44',weight:1.6,fill:false}}).addTo(map);
+  }
+}).catch(function(){});
+
+/* ---------------- regras (iguais à página de plantão) ---------------- */
+var RANK={alerted:3,expiring:2,expired:1},ROTULO={alerted:'Vigente',expiring:'Perto de vencer',expired:'Vencido'};
+function classe(a,t){if(!a.venceEm)return'alerted';var r=a.venceEm-t;return r<=0?'expired':(r<=PERTO_MS?'expiring':'alerted');}
+function visiveis(){var h=inicioHoje();return state.alertas.filter(function(a){return a.venceEm&&a.venceEm>=h;});}
+function restante(ms){var m=Math.max(0,Math.round(ms/60000));if(m<60)return m+' min';return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min';}
+
+function pintar(){
+  var t=Date.now(),cls=new Map(),vis=visiveis();
+  vis.forEach(function(a){var c=classe(a,t);a.cidades.forEach(function(n){if(!cls.has(n)||RANK[c]>RANK[cls.get(n)])cls.set(n,c);});});
+  var foco=state.foco&&vis.find(function(a){return a.id===state.foco;}),fs=foco?new Set(foco.cidades):null;
+  camadaPorNome.forEach(function(l,n){
+    var c=cls.get(n);
+    if(!c){l.setStyle(ESTILO_BASE);return;}
+    var em=fs&&fs.has(n),apag=fs&&!em;
+    l.setStyle({color:em?'#1872ad':COR[c][1],weight:em?2.6:1.3,opacity:1,fillColor:COR[c][0],fillOpacity:apag?0.3:0.82});
+    if(em)l.bringToFront();
+  });
+  var vig=vis.filter(function(a){return classe(a,t)!=='expired';}).length,vz=$('vazioMapa');
+  if(vz)vz.style.display=(state.ok&&!vig)?'block':'none';
+  document.title=(vig?'('+vig+') ':'')+'Alertas Meteorológicos Vigentes — MG';
+  desenharLista(vis,t);
+}
+
+function desenharLista(vis,t){
+  var gr={alerted:[],expiring:[],expired:[]};
+  vis.forEach(function(a){gr[classe(a,t)].push(a);});
+  gr.expiring.sort(function(x,y){return x.venceEm-y.venceEm;});gr.alerted.sort(function(x,y){return x.venceEm-y.venceEm;});
+  gr.expired.sort(function(x,y){return y.venceEm-x.venceEm;});
+  var cor={alerted:'var(--active)',expiring:'var(--expiring)',expired:'var(--expired)'};
+  var tit={alerted:'Vigentes',expiring:'Perto de vencer',expired:'Vencidos hoje'};
+  var vz={alerted:'Nenhum alerta vigente.',expiring:'Nenhum alerta perto de vencer.',expired:'Nenhum alerta vencido hoje.'};
+  var html='';
+  ['expiring','alerted','expired'].forEach(function(k){
+    html+='<div class="grupo"><h2><i style="background:'+cor[k]+'"></i>'+tit[k]+'<span class="n">'+gr[k].length+'</span></h2>';
+    if(!gr[k].length)html+='<div class="vazio">'+(state.ok?vz[k]:'Carregando…')+'</div>';
+    gr[k].forEach(function(a){
+      var tempo=k==='expired'?'Venceu às '+fmtH.format(a.venceEm):'Vence às '+fmtH.format(a.venceEm)+' · <span class="r">faltam '+restante(a.venceEm-t)+'</span>';
+      var cid=a.cidades.slice().sort(function(x,y){return x.localeCompare(y,'pt-BR');});
+      html+='<div class="card '+k+(state.foco===a.id?' on':'')+'" data-id="'+esc(a.id)+'" tabindex="0">'+
+        '<div class="t">'+esc(a.tipo||'Alerta')+'</div>'+(a.fenomenos?'<div class="f">'+esc(a.fenomenos)+'</div>':'')+
+        '<div class="h">Emitido '+fmtDH.format(a.emitidoEm)+' · início '+esc(a.inicio||'—')+' · duração '+esc(a.duracao||'—')+'</div>'+
+        '<div class="h">'+tempo+'</div><div class="c"><b>'+cid.length+' município'+(cid.length>1?'s':'')+':</b> '+esc(cid.join(', '))+'</div></div>';
+    });
+    html+='</div>';
+  });
+  $('lista').innerHTML=html;
+  $('lista').querySelectorAll('.card').forEach(function(c){
+    var f=function(){
+      state.foco=state.foco===c.dataset.id?null:c.dataset.id;pintar();
+      var a=state.foco&&state.alertas.find(function(x){return x.id===state.foco;});
+      if(a){var b=L.latLngBounds([]);a.cidades.forEach(function(n){var l=camadaPorNome.get(n);if(l)b.extend(l.getBounds());});if(b.isValid())map.fitBounds(b.pad(0.4),{maxZoom:9});}
+    };
+    c.onclick=f;c.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};
+  });
+}
+
+function dica(n){
+  var t=Date.now(),lin=[];
+  visiveis().forEach(function(a){if(a.cidades.indexOf(n)>=0)lin.push('<div>'+ROTULO[classe(a,t)]+' — '+esc(a.tipo||'Alerta')+(a.fenomenos?' ('+esc(a.fenomenos)+')':'')+' · até '+fmtH.format(a.venceEm)+'</div>');});
+  return '<b>'+esc(n)+'</b>'+(lin.length?lin.join(''):'<div>Sem alerta</div>');
+}
+
+/* ---------------- dados ---------------- */
+function status(txt,erro){var s=$('status');s.textContent=txt;s.className='status'+(erro?' erro':'');}
+function aplicar(r){
+  state.alertas=(r.alertas||[]).filter(function(a){return a&&Array.isArray(a.cidades);});
+  state.ok=true;state.ultima=Date.now();status('Atualizado às '+fmtH.format(state.ultima));pintar();
+}
+function buscar(){
+  if(DEMO){aplicar(dadosDemo());return;}
+  if(!API_URL){status('API não configurada',true);return;}
+  fetch(API_URL+(API_URL.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(r){if(r.ok===false)throw new Error(r.erro||'erro na API');aplicar(r);})
+    .catch(function(e){var min=state.ultima?Math.round((Date.now()-state.ultima)/60000):null;
+      status(min==null?'Sem conexão com os dados':'Sem atualização há '+min+' min',true);console.warn('Painel:',e);});
+}
+function dadosDemo(){
+  var t=Date.now(),m=60000;
+  return{alertas:[
+    {id:'A1',tipo:'Alerta de tempestade',fenomenos:'Chuva forte, rajadas de vento, granizo',inicio:'10:00',duracao:'03:00',emitidoEm:t-90*m,venceEm:t+95*m,
+      cidades:['Uberaba','Conquista','Sacramento','Delta','Água Comprida','Veríssimo','Campo Florido','Nova Ponte','Perdizes','Santa Juliana','Pedrinópolis']},
+    {id:'A2',tipo:'Alerta de chuva',fenomenos:'Chuva forte',inicio:'09:30',duracao:'02:00',emitidoEm:t-100*m,venceEm:t+18*m,cidades:['Montes Claros','Bocaiúva','Glaucilândia']},
+    {id:'A3',tipo:'Alerta de tempestade',fenomenos:'Raios, rajadas de vento',inicio:'06:00',duracao:'02:00',emitidoEm:t-300*m,venceEm:t-120*m,
+      cidades:['Pirapora','Buritizeiro','Lassance','Várzea da Palma','Corinto','Curvelo','Três Marias','Felixlândia']}]};
+}
+function relogio(){$('clock').textContent=fmtH.format(Date.now());}
+relogio();setInterval(relogio,15000);setInterval(pintar,REPINTA_MS);setInterval(buscar,BUSCA_MS);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)buscar();});
+pintar();buscar();
+})();
+</script>
+</body>
+</html>
