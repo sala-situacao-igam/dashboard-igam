@@ -8,7 +8,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <!--
-  Painel público de alertas vigentes (v1.1 — 04/12/2026)
+  Painel público de alertas vigentes (v1.3 — 04/12/2026): layout para videowall (escala com a altura da tela),
+  alertas mais recentes em cima em todos os grupos, grupos recolhíveis (lembrados no navegador), selo NOVO (< 15 min).
   Dados: API pública somente leitura (projeto Apps Script "PainelPublico", sem e-mails), lida a cada 60 s.
   Mapa: OpenStreetMap só dentro de Minas, estados vizinhos e as 25 cidades de referência da ferramenta de Alertas.
   Contornos: arquivos publicados em sala-situacao-igam.github.io/ferramentas-meteorologia (mesmos da ferramenta).
@@ -21,39 +22,51 @@
   --active:#f1c34d;--expiring:#f29f54;--expired:#d9534f;--focus:#1872ad}
 *{box-sizing:border-box}button{font-family:inherit}
 html,body{margin:0;height:100%;font-family:Barlow,system-ui,sans-serif;color:var(--text);background:#e9eff3}
-header{background:var(--nav);color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;height:58px}
-header h1{font:600 19px 'Barlow Semi Condensed',sans-serif;margin:0}
-header h1 small{display:block;font:400 12px Barlow;opacity:.75}
-.relogio{margin-left:auto;text-align:right;font-size:13px}
-.relogio b{font-size:17px;display:block}
-.status{font-size:11px;opacity:.8}.status.erro{color:#ffb4ae;opacity:1}
-main{display:grid;grid-template-columns:1fr 380px;height:calc(100% - 58px)}
+/* Videowall: tudo escala com a altura da tela (vh), com mínimo para notebook */
+:root{--hdr:clamp(58px,8vh,150px);--fs:clamp(13px,1.45vh,28px)}
+header{background:var(--nav);color:#fff;display:flex;align-items:center;gap:2vw;padding:0 1.6vw;height:var(--hdr)}
+header h1{font:600 calc(var(--fs)*1.75) 'Barlow Semi Condensed',sans-serif;margin:0;line-height:1.1}
+header h1 small{display:block;font:400 calc(var(--fs)*.9) Barlow;opacity:.75}
+.resumo{display:flex;gap:1.2vw;margin-left:auto}
+.resumo div{text-align:center;min-width:5.5em;font-size:calc(var(--fs)*.85);opacity:.9}
+.resumo b{display:block;font:700 calc(var(--fs)*2.1) 'Barlow Semi Condensed';line-height:1}
+.resumo .a b{color:var(--active)}.resumo .e b{color:var(--expiring)}.resumo .x b{color:#ff8a85}
+.btn-tela{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:.35em .7em;font-size:calc(var(--fs)*.9);cursor:pointer}
+.relogio{text-align:right;font-size:calc(var(--fs)*.9)}
+.relogio b{font:700 calc(var(--fs)*2.1) 'Barlow Semi Condensed';display:block;line-height:1}
+.status{font-size:calc(var(--fs)*.8);opacity:.8}.status.erro{color:#ffb4ae;opacity:1}
+main{display:grid;grid-template-columns:1fr clamp(380px,28vw,900px);height:calc(100% - var(--hdr))}
 #mapa{background:#fff}
 .leaflet-container{font-family:Barlow,system-ui,sans-serif}
 .mun{transition:fill-opacity .2s}
 .cid{background:none;border:0}
 .cid i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;border:1px solid #1f2328}
-.cid span{position:absolute;left:50%;top:5px;transform:translateX(-50%);white-space:nowrap;font:700 11px Arial,"Liberation Sans",sans-serif;color:#092b6a;
+.cid span{position:absolute;left:50%;top:5px;transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--fs)*.85) Arial,"Liberation Sans",sans-serif;color:#092b6a;
   text-shadow:-1.5px 0 #fff,1.5px 0 #fff,0 -1.5px #fff,0 1.5px #fff,-1px -1px #fff,1px 1px #fff,-1px 1px #fff,1px -1px #fff}
-.uf span{font:700 13px Arial,sans-serif;color:#2f3640;text-shadow:-1.5px 0 #fff,1.5px 0 #fff,0 -1.5px #fff,0 1.5px #fff}
-.caixa{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.14);padding:9px 12px;font-size:13px}
+.uf span{font:700 var(--fs) Arial,sans-serif;color:#2f3640;text-shadow:-1.5px 0 #fff,1.5px 0 #fff,0 -1.5px #fff,0 1.5px #fff}
+.caixa{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.14);padding:.7em .9em;font-size:var(--fs)}
 .caixa div{display:flex;align-items:center;gap:8px;margin:3px 0}
-.caixa i{width:16px;height:12px;border-radius:3px;display:inline-block;border:1px solid #0003}
+.caixa i{width:1.2em;height:.9em;border-radius:3px;display:inline-block;border:1px solid #0003}
 .vazio-mapa{font-size:14px;font-weight:600}
 .btn-mg{background:#fff;border:0;width:34px;height:30px;font:700 12px Barlow;color:var(--accent);cursor:pointer}
-aside{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:14px}
-.grupo h2{font:600 14px 'Barlow Semi Condensed';text-transform:uppercase;letter-spacing:.5px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
-.grupo:first-child h2{margin-top:0}
-.grupo h2 i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.grupo h2 .n{margin-left:auto;color:var(--muted);font-weight:500}
-.grupo .vazio{font-size:13px;color:var(--muted);padding:2px 0 6px}
-.card{border:1px solid var(--line);border-left:6px solid var(--active);border-radius:9px;padding:9px 11px;margin-bottom:8px;cursor:pointer;background:#fff}
+aside{background:#f6f8fa;border-left:1px solid var(--line);overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
+.grupo{margin-bottom:1vh}
+.grupo h2{all:unset;box-sizing:border-box;font:600 calc(var(--fs)*1.15) 'Barlow Semi Condensed';text-transform:uppercase;letter-spacing:.5px;padding:.55em .7em;display:flex;align-items:center;gap:.6em;width:100%;cursor:pointer;border-radius:8px;background:#fff;border:1px solid var(--line);margin-bottom:.6vh}
+.grupo h2:hover{border-color:var(--focus)}
+.grupo h2 i{width:.8em;height:.8em;border-radius:3px;display:inline-block}
+.grupo h2 .n{margin-left:auto;font:700 calc(var(--fs)*1.3) 'Barlow Semi Condensed';color:var(--text)}
+.grupo h2 .seta{transition:transform .2s;color:var(--muted)}
+.grupo.fechado h2 .seta{transform:rotate(-90deg)}
+.grupo.fechado .itens{display:none}
+.grupo .vazio{color:var(--muted);padding:.2em .3em .6em}
+.card{border:1px solid var(--line);border-left:.45em solid var(--active);border-radius:9px;padding:.65em .8em;margin-bottom:.6vh;cursor:pointer;background:#fff}
+.card .novo{display:inline-block;margin-left:.5em;font-size:.75em;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:0 .4em;vertical-align:middle}
 .card:hover,.card.on{box-shadow:0 0 0 2px var(--focus)}
 .card.expiring{border-left-color:var(--expiring)}
 .card.expired{border-left-color:var(--expired);background:#fdf3f2}
-.card .t{font-weight:700;font-size:14px}.card .f{font-size:13px;margin-top:2px}
-.card .h{font-size:12.5px;color:var(--muted);margin-top:3px}.card .r{font-weight:600;color:var(--text)}
-.card .c{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+.card .t{font-weight:700;font-size:1.1em}.card .f{margin-top:.15em}
+.card .h{font-size:.92em;color:var(--muted);margin-top:.2em}.card .r{font-weight:700;color:var(--text)}
+.card .c{font-size:.88em;color:var(--muted);margin-top:.3em;line-height:1.4}
 .dica b{display:block;margin-bottom:2px}
 @media (max-width:900px){
   header{height:auto;flex-wrap:wrap;padding:8px 12px}
@@ -65,6 +78,8 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:14
 <body>
 <header>
   <h1>Alertas Meteorológicos Vigentes — Minas Gerais<small>Sala de Situação · IGAM / SIMGE</small></h1>
+  <div class="resumo"><div class="e"><b id="nE">–</b>perto de vencer</div><div class="a"><b id="nA">–</b>vigentes</div><div class="x"><b id="nX">–</b>vencidos hoje</div></div>
+  <button class="btn-tela" id="btnTela" title="Tela cheia (videowall)">⛶ Tela cheia</button>
   <div class="relogio"><b id="clock">--:--</b><span class="status" id="status">Carregando…</span></div>
 </header>
 <main>
@@ -80,6 +95,7 @@ aside{background:#fff;border-left:1px solid var(--line);overflow:auto;padding:14
 var API_URL='https://script.google.com/macros/s/AKfycbwP2WbNGjwPgJqWiA6XzVLSkSiTauPrQgkBqNE1bslwflj_Upp9THaOjz2oX71epwW7/exec';
 var DADOS='https://sala-situacao-igam.github.io/ferramentas-meteorologia/';   // contornos (mesmos da ferramenta)
 var BUSCA_MS=60000, REPINTA_MS=30000, PERTO_MS=30*60000;
+var NOVO_MS=15*60000;   // selo "NOVO" nos alertas emitidos há menos de 15 min
 var CIDADES_REF=['Almenara','Barbacena','Belo Horizonte','Buritis','Campos Altos','Carneirinho','Curvelo','Diamantina','Divinópolis',
   'Extrema','Governador Valadares','Ipatinga','Itamonte','Januária','Juiz de Fora','Manhuaçu','Montes Claros','Paracatu','Patos de Minas',
   'Pirapora','Poços de Caldas','Teófilo Otoni','Uberaba','Uberlândia','Viçosa'];   // = CIDADES_REF da ferramenta de Alertas
@@ -97,6 +113,13 @@ var fmtH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,hour:'2-digit',minute:'2
 var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function inicioHoje(){return new Date(new Intl.DateTimeFormat('en-CA',{timeZone:FUSO}).format(new Date())+'T00:00:00-03:00').getTime();}
 var state={alertas:[],foco:null,ok:false,ultima:0};
+// grupos recolhidos: lembrados neste navegador (videowall reabre do mesmo jeito)
+var fechados={};
+try{fechados=JSON.parse(localStorage.getItem('alertasVigentesFechados')||'{}')||{};}catch(e){fechados={};}
+function guardarFechados(){try{localStorage.setItem('alertasVigentesFechados',JSON.stringify(fechados));}catch(e){}}
+$('btnTela').onclick=function(){var d=document;if(d.fullscreenElement){d.exitFullscreen();}else if(d.documentElement.requestFullscreen){d.documentElement.requestFullscreen();}};
+document.addEventListener('fullscreenchange',function(){$('btnTela').textContent=document.fullscreenElement?'✕ Sair da tela cheia':'⛶ Tela cheia';setTimeout(function(){map.invalidateSize();},200);});
+window.addEventListener('resize',function(){setTimeout(function(){map.invalidateSize();},200);});
 
 /* ---------------- mapa base ---------------- */
 var MG_BOUNDS=L.latLngBounds([-22.95,-51.1],[-14.2,-39.8]);
@@ -188,26 +211,31 @@ function pintar(){
 function desenharLista(vis,t){
   var gr={alerted:[],expiring:[],expired:[]};
   vis.forEach(function(a){gr[classe(a,t)].push(a);});
-  gr.expiring.sort(function(x,y){return x.venceEm-y.venceEm;});gr.alerted.sort(function(x,y){return x.venceEm-y.venceEm;});
-  gr.expired.sort(function(x,y){return y.venceEm-x.venceEm;});
+  // 04/12/2026: em todos os grupos, o alerta emitido por último fica em cima
+  ['expiring','alerted','expired'].forEach(function(k){gr[k].sort(function(x,y){return y.emitidoEm-x.emitidoEm||y.venceEm-x.venceEm;});});
+  $('nE').textContent=gr.expiring.length;$('nA').textContent=gr.alerted.length;$('nX').textContent=gr.expired.length;
   var cor={alerted:'var(--active)',expiring:'var(--expiring)',expired:'var(--expired)'};
   var tit={alerted:'Vigentes',expiring:'Perto de vencer',expired:'Vencidos hoje'};
   var vz={alerted:'Nenhum alerta vigente.',expiring:'Nenhum alerta perto de vencer.',expired:'Nenhum alerta vencido hoje.'};
   var html='';
   ['expiring','alerted','expired'].forEach(function(k){
-    html+='<div class="grupo"><h2><i style="background:'+cor[k]+'"></i>'+tit[k]+'<span class="n">'+gr[k].length+'</span></h2>';
+    html+='<div class="grupo'+(fechados[k]?' fechado':'')+'" data-g="'+k+'"><h2 role="button" tabindex="0" aria-expanded="'+!fechados[k]+'" title="Recolher / expandir"><span class="seta">▾</span><i style="background:'+cor[k]+'"></i>'+tit[k]+'<span class="n">'+gr[k].length+'</span></h2><div class="itens">';
     if(!gr[k].length)html+='<div class="vazio">'+(state.ok?vz[k]:'Carregando…')+'</div>';
     gr[k].forEach(function(a){
       var tempo=k==='expired'?'Venceu às '+fmtH.format(a.venceEm):'Vence às '+fmtH.format(a.venceEm)+' · <span class="r">faltam '+restante(a.venceEm-t)+'</span>';
       var cid=a.cidades.slice().sort(function(x,y){return x.localeCompare(y,'pt-BR');});
       html+='<div class="card '+k+(state.foco===a.id?' on':'')+'" data-id="'+esc(a.id)+'" tabindex="0">'+
-        '<div class="t">'+esc(a.tipo||'Alerta')+'</div>'+(a.fenomenos?'<div class="f">'+esc(a.fenomenos)+'</div>':'')+
+        '<div class="t">'+esc(a.tipo||'Alerta')+(k!=='expired'&&t-a.emitidoEm<NOVO_MS?'<span class="novo">NOVO</span>':'')+'</div>'+(a.fenomenos?'<div class="f">'+esc(a.fenomenos)+'</div>':'')+
         '<div class="h">Emitido '+fmtDH.format(a.emitidoEm)+' · início '+esc(a.inicio||'—')+' · duração '+esc(a.duracao||'—')+'</div>'+
         '<div class="h">'+tempo+'</div><div class="c"><b>'+cid.length+' município'+(cid.length>1?'s':'')+':</b> '+esc(cid.join(', '))+'</div></div>';
     });
-    html+='</div>';
+    html+='</div></div>';
   });
   $('lista').innerHTML=html;
+  $('lista').querySelectorAll('.grupo h2').forEach(function(h){
+    var f=function(){var k=h.parentNode.dataset.g;fechados[k]=!fechados[k];guardarFechados();pintar();};
+    h.onclick=f;h.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};
+  });
   $('lista').querySelectorAll('.card').forEach(function(c){
     var f=function(){
       state.foco=state.foco===c.dataset.id?null:c.dataset.id;pintar();
