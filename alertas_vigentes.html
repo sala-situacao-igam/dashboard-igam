@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alertas Meteorológicos Vigentes — Minas Gerais</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <!--
   Painel público de alertas vigentes (v1.3 — 04/12/2026): layout para videowall (escala com a altura da tela),
@@ -100,7 +100,8 @@ aside{background:#f6f8fa;overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
 (function(){
 'use strict';
 /* ======== CONFIGURAÇÃO ======== */
-// URL do Web App público (projeto Apps Script "PainelPublico", termina em /exec). Teste sem publicar: ?api=URL
+// URL do Web App público (projeto Apps Script "PainelPublico", termina em /exec).
+// 10/12/2026 (segurança, TI): sem ?api=, ?dados= e ?demo na produção -- a URL não muda a fonte dos dados nem dos scripts.
 var API_URL='https://script.google.com/macros/s/AKfycbwP2WbNGjwPgJqWiA6XzVLSkSiTauPrQgkBqNE1bslwflj_Upp9THaOjz2oX71epwW7/exec';
 var DADOS='https://sala-situacao-igam.github.io/ferramentas-meteorologia/';   // contornos (mesmos da ferramenta)
 var BUSCA_MS=60000, REPINTA_MS=30000, PERTO_MS=30*60000;
@@ -111,10 +112,6 @@ var CIDADES_REF=['Almenara','Barbacena','Belo Horizonte','Buritis','Campos Altos
 var UF_TELA=[['MT',-51.18,-14.494],['GO',-49.744,-16.279],['DF',-47.797,-15.7755],['BA',-40.865,-14.794],['MS',-51.4,-19.75],['SP',-48.785,-21.709],['RJ',-42.536,-22.359],['ES',-40.361,-19.342]];
 /* ============================== */
 
-var q=new URLSearchParams(location.search);
-if(q.get('api'))API_URL=q.get('api');
-if(q.get('dados'))DADOS=q.get('dados');
-var DEMO=q.has('demo');
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 var FUSO='America/Sao_Paulo';
@@ -285,22 +282,12 @@ function aplicar(r){
   state.ok=true;state.ultima=Date.now();status('Atualizado às '+fmtH.format(state.ultima));pintar();
 }
 function buscar(){
-  if(DEMO){aplicar(dadosDemo());return;}
   if(!API_URL){status('API não configurada',true);return;}
   fetch(API_URL+(API_URL.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'})
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(r){if(r.ok===false)throw new Error(r.erro||'erro na API');aplicar(r);})
     .catch(function(e){var min=state.ultima?Math.round((Date.now()-state.ultima)/60000):null;
       status(min==null?'Sem conexão com os dados':'Sem atualização há '+min+' min',true);console.warn('Painel:',e);});
-}
-function dadosDemo(){
-  var t=Date.now(),m=60000;
-  return{alertas:[
-    {id:'A1',tipo:'Alerta de tempestade',fenomenos:'Chuva forte, rajadas de vento, granizo',inicio:'10:00',duracao:'03:00',emitidoEm:t-90*m,venceEm:t+95*m,
-      cidades:['Uberaba','Conquista','Sacramento','Delta','Água Comprida','Veríssimo','Campo Florido','Nova Ponte','Perdizes','Santa Juliana','Pedrinópolis']},
-    {id:'A2',tipo:'Alerta de chuva',fenomenos:'Chuva forte',inicio:'09:30',duracao:'02:00',emitidoEm:t-100*m,venceEm:t+18*m,cidades:['Montes Claros','Bocaiúva','Glaucilândia']},
-    {id:'A3',tipo:'Alerta de tempestade',fenomenos:'Raios, rajadas de vento',inicio:'06:00',duracao:'02:00',emitidoEm:t-300*m,venceEm:t-120*m,
-      cidades:['Pirapora','Buritizeiro','Lassance','Várzea da Palma','Corinto','Curvelo','Três Marias','Felixlândia']}]};
 }
 function relogio(){$('clock').textContent=fmtH.format(Date.now());}
 relogio();setInterval(relogio,15000);setInterval(pintar,REPINTA_MS);setInterval(buscar,BUSCA_MS);
