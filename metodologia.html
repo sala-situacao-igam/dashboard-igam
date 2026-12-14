@@ -283,7 +283,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
   </nav>
   <div class="cabecalho">
     <h1>Metodologia adotada</h1>
-    <p>Como cada indicador é calculado · revisado em 03/12/2026</p>
+    <p>Como cada indicador é calculado · revisado em 14/12/2026</p>
   </div>
 
   
@@ -315,7 +315,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
 <section class="cartao" data-area="hidrologia">
   <span class="cod">2.1 · cálculo antigo</span>
   <h2>Atraso na transmissão</h2>
-  <p class="tag-calc">Usado na aba "Contrato de Gestão" e no relatório já enviado</p>
+  <p class="tag-calc">Usado na aba "Dashboard 1ª versão" (só para consulta) e nos relatórios mensais já entregues</p>
   <p class="pergunta">O dado chega a tempo? Mede a demora entre a última leitura do pacote e o envio pelo satélite.</p>
   <div class="fluxo">
     <div class="passo"><small>Fonte</small><p>API ANA (rota detalhada)</p></div><span class="seta">→</span>
@@ -333,7 +333,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
 <section class="cartao span2" data-area="hidrologia">
   <span class="cod">2.2 · cálculo antigo</span>
   <h2>Disponibilidade de dados</h2>
-  <p class="tag-calc">Usado na aba "Contrato de Gestão" e no relatório já enviado</p>
+  <p class="tag-calc">Usado na aba "Dashboard 1ª versão" (só para consulta) e nos relatórios mensais já entregues</p>
   <p class="pergunta">Quantas das leituras esperadas realmente chegaram com valor?</p>
   <div class="fluxo">
     <div class="passo"><small>Fonte</small><p>API Dados históricos (webservice)</p></div><span class="seta">→</span>
@@ -354,7 +354,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
 <section class="cartao inteiro" data-area="hidrologia">
   <span class="cod">2.1 · cálculo atualizado</span>
   <h2>Transmissão sem atraso, contada por dado</h2>
-  <p class="tag-calc nova">Aba temporária "2.1 e 2.2 · cálculo atualizado" · em validação</p>
+  <p class="tag-calc nova">Cálculo atual: usado na aba "Contrato de Gestão" e no relatório a partir do 2º Período Avaliatório</p>
   <p class="pergunta">De todos os dados que cada estação deveria ter transmitido, quantos chegaram à base da ANA em até 30 minutos?</p>
   <div class="fluxo">
     <div class="passo"><small>Fonte</small><p>API HidroWebService da ANA (rota detalhada): data da medição e data de chegada</p></div><span class="seta">→</span>
@@ -372,7 +372,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
       <li><b>Grade de 15 em 15 min:</b> 96 horários por dia para cada variável.</li>
       <li><b>Variáveis pelo tipo da estação:</b> Plu = chuva; Flu = cota; Plu e Flu = chuva e cota, contadas separadamente. A vazão não entra (é calculada pela ANA a partir da cota).</li>
       <li><b>Todas as estações da rede</b>, menos as excluídas (desinstaladas ou com local de instalação a verificar, por variável). Estação que não transmite entra com todos os dados como não recebidos.</li>
-      <li><b>Período:</b> a partir de 11/08/2026, a data mais antiga guardada da API (a captura atual guarda os últimos 30 dias).</li>
+      <li><b>Período:</b> a partir de 01/07/2026, início do Contrato de Gestão. Os dados de 01/07 a 10/08/2026 foram recuperados do histórico da API em dezembro de 2026; neles a data de atualização pode ser a de um reprocessamento da ANA, e não a da chegada, por isso o dado recuperado e recebido conta como sem atraso.</li>
     </ol></div>
     <div class="teste"><h3>Quando o dado conta como recebido e no prazo</h3><ol>
       <li><b>Recebido</b> = valor preenchido. Valor em branco é não recebido, mesmo que o registro exista. Valores "Suspeito" ou "Ruim" contam como recebidos (a qualidade é objeto do 2.8).</li>
@@ -384,6 +384,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
   <details class="detalhes"><summary>Saiba mais</summary>
     <ul>
       <li><b>Dia da rodada e data de corte:</b> um dado só entra no previsto depois que o prazo dele venceu. Ex.: com o pacote terminando às 23:30, o prazo é 00:00 do dia seguinte. Por isso, para fechar um dia inteiro, é preciso usar os dados consultados depois da madrugada do dia seguinte.</li>
+      <li><b>Relatório (Anexo I):</b> sem data de corte informada, a apuração vai até o último dia completo antes da geração do relatório (ontem), para que o 2.1, o 2.2 e o 2.8 considerem os mesmos dias inteiros.</li>
       <li><b>Diferença para o cálculo antigo:</b> o antigo contava pacotes (24 por dia por estação), só das estações que enviaram algum pacote, e um pacote no prazo contava inteiro mesmo com chuva ou cota em branco.</li>
       <li>Também se mostra quantas estações enviaram algum dado no período.</li>
     </ul></details>
@@ -392,7 +393,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
 <section class="cartao inteiro" data-area="hidrologia">
   <span class="cod">2.2 · cálculo atualizado</span>
   <h2>Disponibilidade de dados, contada por dado</h2>
-  <p class="tag-calc nova">Aba temporária "2.1 e 2.2 · cálculo atualizado" · em validação</p>
+  <p class="tag-calc nova">Cálculo atual: usado na aba "Contrato de Gestão" e no relatório a partir do 2º Período Avaliatório</p>
   <p class="pergunta">De todos os dados previstos, quantos existem na série histórica com valor?</p>
   <div class="fluxo">
     <div class="passo"><small>Fonte</small><p>API Dados históricos (série de cada estação)</p></div><span class="seta">→</span>
@@ -407,7 +408,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
   </div>
   <details class="detalhes"><summary>Saiba mais</summary>
     <ul>
-      <li>Leitura fora da grade de 15 min conta uma única vez no horário de 15 min correspondente.</li>
+      <li>Leitura fora da grade de 15 min conta uma única vez, no horário de 15 min anterior a ela (o horário correspondente da grade).</li>
       <li><b>Dia da rodada:</b> o previsto vai até o horário da rodada (ex.: rodada às 12:00 → 48 previstos naquele dia). Os demais dias têm 96 previstos, inclusive o dia em que uma estação parou de transmitir.</li>
       <li>Estação que não transmite entra com 0%.</li>
       <li>O 2.2 não usa a hora de chegada: o atraso é medido só no 2.1.</li>
@@ -500,7 +501,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
     <span class="crit"><span class="ic info">▦</span>Fonte: Controle de Melhorias</span>
     <span class="crit"><span class="ic alerta">●</span>Nota a partir de out/2026 (1º PA sem nota)</span>
   </div>
-  <details class="detalhes junto" open><summary>Melhorias (12)</summary><div class="lista-janela tab-lista" tabindex="0" aria-label="Melhorias"><table><thead><tr><th>Melhoria</th><th>Situação</th></tr></thead><tbody><tr><td>Automação do relatório</td><td>em uso</td></tr><tr><td>Automação da ingestão de dados das estações telemétricas ANA</td><td>em uso</td></tr><tr><td>Automação da ingestão de dados do SIMGE</td><td>em uso</td></tr><tr><td>Automação das análises e apresentação dos indicadores no Dashboard</td><td>em uso</td></tr><tr><td>Desenvolvimento de ferramenta própria para confecção dos produtos meteorológicos</td><td>em uso</td></tr><tr><td>Desenvolvimento de aplicativo para otimização de rotograma (campo hidrometria)</td><td>em uso</td></tr><tr><td>Desenvolvimento de um portal próprio para controle de rotinas e avisos</td><td>em uso</td></tr><tr><td>Alteração do horário do desenvolvimento da previsão</td><td>em uso</td></tr><tr><td>Ferramenta de cadastro dos observadores</td><td>em uso</td></tr><tr><td>Uso de dados brutos para confecção do produto &quot;Previsão do Tempo de Reservatórios&quot;</td><td>em uso</td></tr><tr><td>Implatação de novas páginas às ferramentas de meteorologia</td><td>em uso</td></tr><tr><td>Desenvolvimento do Manual de Procedimentos de Meteorologia</td><td>em uso</td></tr></tbody></table></div></details>
+  <details class="detalhes junto" open><summary>Melhorias (12)</summary><div class="lista-janela tab-lista" tabindex="0" aria-label="Melhorias"><table><thead><tr><th>Melhoria</th><th>Situação</th></tr></thead><tbody><tr><td>Automação do relatório</td><td>em uso</td></tr><tr><td>Automação da ingestão de dados das estações telemétricas ANA</td><td>em uso</td></tr><tr><td>Automação da ingestão de dados do SIMGE</td><td>em uso</td></tr><tr><td>Automação das análises e apresentação dos indicadores no Dashboard</td><td>em uso</td></tr><tr><td>Desenvolvimento de ferramenta própria para confecção dos produtos meteorológicos</td><td>em uso</td></tr><tr><td>Desenvolvimento de aplicativo para otimização de rotograma (campo hidrometria)</td><td>em uso</td></tr><tr><td>Desenvolvimento de um portal próprio para controle de rotinas e avisos</td><td>em uso</td></tr><tr><td>Alteração do horário do desenvolvimento da previsão</td><td>em uso</td></tr><tr><td>Ferramenta de cadastro dos observadores</td><td>em uso</td></tr><tr><td>Uso de dados brutos para confecção do produto &quot;Previsão do Tempo de Reservatórios&quot;</td><td>em uso</td></tr><tr><td>Implantação de novas páginas às ferramentas de meteorologia</td><td>em uso</td></tr><tr><td>Desenvolvimento do Manual de Procedimentos de Meteorologia</td><td>em uso</td></tr></tbody></table></div></details>
 </section>
 <section class="cartao" data-area="meteorologia">
   <span class="cod">4.6</span>
@@ -511,7 +512,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
     <span class="crit"><span class="ic info">▦</span>Fonte: planilha de Produtos especiais</span>
     <span class="crit"><span class="ic alerta">●</span>Nota a partir de out/2026 (1º PA sem nota)</span>
   </div>
-  <details class="detalhes junto" open><summary>Produtos (39)</summary><div class="lista-janela tab-lista" tabindex="0" aria-label="Produtos especiais"><table><thead><tr><th>Produto</th><th>Datas</th></tr></thead><tbody><tr><td>Previsão do Tempo ENAMED</td><td class="datas">13/09/2026</td></tr><tr><td>Aviso Meteorológico de Temperaturas Elevadas</td><td class="datas">28/09/2026</td></tr><tr><td>Previsão do Tempo para Reservatórios</td><td class="datas">01/10/2026, 08/10/2026, 15/10/2026, 22/10/2026, 29/10/2026, 05/11/2026, 12/11/2026, 19/11/2026, 26/11/2026</td></tr><tr><td>Aviso Meteorológico de Acumulados Significativos</td><td class="datas">02/10/2026, 18/11/2026, 23/11/2026, 29/11/2026</td></tr><tr><td>Previsão do Tempo para Nova Lima</td><td class="datas">02/10/2026, 07/10/2026</td></tr><tr><td>Umidade Relativa do Ar Mínima</td><td class="datas">05/10/2026, 06/10/2026, 08/10/2026, 19/10/2026, 29/10/2026, 05/11/2026, 12/11/2026, 26/11/2026</td></tr><tr><td>Aviso Meteorológico de Tempestade Severa</td><td class="datas">14/10/2026, 23/10/2026</td></tr><tr><td>Tendência Quinzenal</td><td class="datas">19/10/2026, 26/10/2026, 02/11/2026, 09/11/2026, 16/11/2026, 23/11/2026</td></tr><tr><td>Aviso Meteorológico de Umidade Mínima</td><td class="datas">22/10/2026</td></tr><tr><td>Previsão ENEM 2026</td><td class="datas">06/11/2026, 08/11/2026, 13/11/2026, 15/11/2026</td></tr><tr><td>Previsão do Triângulo (Solicitação)</td><td class="datas">19/11/2026</td></tr></tbody></table></div></details>
+  <details class="detalhes junto" open><summary>Produtos (40)</summary><div class="lista-janela tab-lista" tabindex="0" aria-label="Produtos especiais"><table><thead><tr><th>Produto</th><th>Datas</th></tr></thead><tbody><tr><td>Previsão do Tempo ENAMED</td><td class="datas">13/09/2026</td></tr><tr><td>Aviso Meteorológico de Temperaturas Elevadas</td><td class="datas">28/09/2026</td></tr><tr><td>Previsão do Tempo para Reservatórios</td><td class="datas">01/10/2026, 08/10/2026, 15/10/2026, 22/10/2026, 29/10/2026, 05/11/2026, 12/11/2026, 19/11/2026, 26/11/2026</td></tr><tr><td>Aviso Meteorológico de Acumulados Significativos</td><td class="datas">02/10/2026, 18/11/2026, 23/11/2026, 29/11/2026</td></tr><tr><td>Previsão do Tempo para Nova Lima</td><td class="datas">02/10/2026, 07/10/2026</td></tr><tr><td>Umidade Relativa do Ar Mínima</td><td class="datas">05/10/2026, 06/10/2026, 08/10/2026, 19/10/2026, 29/10/2026, 05/11/2026, 12/11/2026, 26/11/2026</td></tr><tr><td>Aviso Meteorológico de Tempestade Severa</td><td class="datas">14/10/2026, 23/10/2026</td></tr><tr><td>Tendência Quinzenal</td><td class="datas">19/10/2026, 26/10/2026, 02/11/2026, 09/11/2026, 16/11/2026, 23/11/2026, 30/11/2026</td></tr><tr><td>Aviso Meteorológico de Umidade Mínima</td><td class="datas">22/10/2026</td></tr><tr><td>Previsão ENEM 2026</td><td class="datas">06/11/2026, 08/11/2026, 13/11/2026, 15/11/2026</td></tr><tr><td>Previsão do Triângulo (Solicitação)</td><td class="datas">19/11/2026</td></tr></tbody></table></div></details>
 </section>
 </div>
   </div>
