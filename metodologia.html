@@ -379,6 +379,7 @@ body .nav-site, body .subnav-site{max-width:1760px}
       <li><b>Chegada</b> = a primeira vez que o dado chegou preenchido. Correções posteriores da ANA não transformam em atrasado um dado que chegou no prazo.</li>
       <li><b>Referência do atraso</b> = o último horário do pacote. As estações transmitem pacotes de 4 horários; a composição de cada estação é identificada nos dados dos últimos 30 dias (minuto final presente em pelo menos 80% dos pacotes). Ex.: pacote 00:45, 01:00, 01:15 e 01:30 → todos no prazo se chegarem até 02:00. Sem composição identificada, a referência é o horário de cada medição.</li>
       <li><b>Chegada registrada antes da medição</b> (relógio da estação): conta como sem atraso e é registrada no log.</li>
+      <li><b>Dado do 2.2 que a rota detalhada ainda não trouxe</b> (a partir de 01/10/2026): quando a captura da rota detalhada falha (a API da ANA responde com erro, como 503 ou 504, ou não responde a tempo), o dado que já consta da série histórica da estação (Indicador 2.2) conta como recebido e sem atraso. Quando a rota detalhada trouxer o dado (cada captura busca os últimos 30 dias), o atraso passa a ser calculado pela regra normal.</li>
     </ol></div>
   </div>
   <details class="detalhes"><summary>Saiba mais</summary>
@@ -458,14 +459,14 @@ body .nav-site, body .subnav-site{max-width:1760px}
   <p class="pergunta">As previsões do tempo foram entregues todos os dias?</p>
   <p class="formula">previsões entregues ÷ previsões esperadas (dias corridos, sem desconto de feriados)</p>
   <div class="criterios">
-    <span class="crit"><span class="ic info">⌕</span>A partir de 01/11/2026: 2 por dia, pelas pastas da equipe (manhã: boletim diário em PDF; tarde: mapa de ícones em PNG)</span>
-    <span class="crit"><span class="ic alerta">!</span>Mudança de contabilização a partir de novembro de 2026: o SIMGE fica só informativo e não há mais desconto</span>
+    <span class="crit"><span class="ic info">⌕</span>A partir de 01/10/2026: 2 por dia, pelas pastas da equipe (manhã: boletim diário em PDF; tarde: mapa de ícones em PNG)</span>
+    <span class="crit"><span class="ic alerta">!</span>Mudança de contabilização a partir de outubro de 2026: o SIMGE fica só informativo e não há mais desconto</span>
   </div>
   <details class="detalhes"><summary>Saiba mais</summary>
-    <ul><li><strong>A partir de 01/11/2026</strong> (2º PA): são esperadas duas previsões por dia, inclusive fins de semana e feriados. A da manhã é o boletim diário (PDF), contado no dia que está no nome do arquivo. A da tarde é o mapa de ícones (PNG) gerado no turno diurno (7h às 19h), contado no dia em que foi feito (conta a entrega do produto).</li>
+    <ul><li><strong>A partir de 01/10/2026</strong> (2º PA): são esperadas duas previsões por dia, inclusive fins de semana e feriados. A da manhã é o boletim diário (PDF), contado no dia que está no nome do arquivo. A da tarde é o mapa de ícones (PNG) gerado no turno diurno (7h às 19h), contado no dia em que foi feito (conta a entrega do produto).</li>
         <li>Cada dia conta no máximo uma previsão da manhã e uma da tarde: arquivos corrigidos no mesmo dia não somam.</li>
-        <li>As previsões são enviadas também ao grupo de WhatsApp “Informes Hidrometeorológicos”. Por isso, desde novembro, os dias em que o SIMGE ficou fora do ar ou instável aparecem só como informação e não saem do cálculo.</li>
-        <li><strong>Até 31/10/2026</strong> (setembro e outubro): uma previsão por dia, pela publicação no SIMGE (com o histórico salvo quando o site está fora do ar). Dia com o SIMGE fora do ar/instável e sem publicação saía do total esperado; previsão feita e não publicada, registrada como “considerar publicada”, contava como publicada.</li>
+        <li>As previsões são enviadas também ao grupo de WhatsApp “Informes Hidrometeorológicos”. Por isso, desde outubro, os dias em que o SIMGE ficou fora do ar ou instável aparecem só como informação e não saem do cálculo.</li>
+        <li><strong>Até 30/09/2026</strong> (setembro): uma previsão por dia, pela publicação no SIMGE (com o histórico salvo quando o site está fora do ar). Dia com o SIMGE fora do ar/instável e sem publicação saía do total esperado; previsão feita e não publicada, registrada como “considerar publicada”, contava como publicada.</li>
         <li>As intercorrências vêm da planilha preenchida pela ferramenta do plantão.</li></ul></details>
 </section>
 
