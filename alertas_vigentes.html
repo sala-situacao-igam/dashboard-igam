@@ -14,13 +14,17 @@
   Dados: API pública somente leitura (projeto Apps Script "PainelPublico", sem e-mails), lida a cada 60 s.
   Mapa: OpenStreetMap só dentro de Minas, estados vizinhos e as 25 cidades de referência da ferramenta de Alertas.
   Contornos: arquivos publicados em sala-situacao-igam.github.io/ferramentas-meteorologia (mesmos da ferramenta).
-  Cores = página de plantão (alertas/app-drive.js → classeDoAlerta): vigente amarelo | perto de vencer (≤ 30 min) laranja | vencido vermelho.
+  Classes = página de plantão (alertas/app-drive.js → classeDoAlerta): vigente | perto de vencer (≤ 30 min) | vencido.
+  v1.4 (16/12/2026): cores novas (vigente vermelho, perto de vencer amarelo ocre, vencido apagado) em ESQUEMA, no script.
   Vencidos: só os que venceram HOJE (a partir de 00:00, Brasília). A lista zera à meia-noite.
+  Vencidos hoje ficam OCULTOS por padrão (mapa e lista); o botão no topo ou a caixa na legenda mostra/oculta.
+  A escolha não é guardada: ao abrir ou recarregar a página, volta a ficar oculto.
   VÍNCULO: se mudar classeDoAlerta, CIDADES_REF ou as cores na ferramenta, atualizar aqui.
 -->
 <style>
 :root{--nav:#12384f;--accent:#1872ad;--line:#d4dee5;--text:#20313d;--muted:#6d7e89;
-  --active:#f1c34d;--expiring:#f29f54;--expired:#d9534f;--focus:#1872ad}
+  --active:#d9534f;--expiring:#d4a017;--expired:#a0a8ae;--focus:#1872ad;
+  --active-hdr:#ff8a85;--expiring-hdr:#e8b83a;--expired-hdr:#c5ccd1;--expired-card:#f3f5f6}   /* valores reais: ESQUEMA, no script */
 *{box-sizing:border-box}button{font-family:inherit}
 html,body{margin:0;height:100%;font-family:Barlow,system-ui,sans-serif;color:var(--text);background:#e9eff3}
 /* Videowall: tudo escala com a altura da tela (vh), com mínimo para notebook */
@@ -31,7 +35,17 @@ header h1 small{display:block;font:400 calc(var(--fs)*.9) Barlow;opacity:.75}
 .resumo{display:flex;gap:1.2vw;margin-left:auto}
 .resumo div{text-align:center;min-width:5.5em;font-size:calc(var(--fs)*.85);opacity:.9}
 .resumo b{display:block;font:700 calc(var(--fs)*2.1) 'Barlow Semi Condensed';line-height:1}
-.resumo .a b{color:var(--active)}.resumo .e b{color:var(--expiring)}.resumo .x b{color:#ff8a85}
+.resumo .a b{color:var(--active-hdr)}.resumo .e b{color:var(--expiring-hdr)}.resumo .x b{color:var(--expired-hdr)}
+/* filtro "vencidos hoje" (oculto por padrão) */
+.resumo button.x{all:unset;box-sizing:border-box;text-align:center;min-width:6.5em;font-size:calc(var(--fs)*.85);cursor:pointer;
+  border:1px dashed #ffffff55;border-radius:8px;padding:.2em .5em;opacity:.6}
+.resumo button.x:hover,.resumo button.x:focus-visible{border-color:#fff;opacity:.85}
+.resumo button.x[aria-pressed="true"]{border-style:solid;border-color:#ffffff80;background:#ffffff14;opacity:1}
+.resumo button.x .chk{display:inline-block;width:.85em;height:.85em;border:1.5px solid currentColor;border-radius:3px;margin-right:.35em;vertical-align:-.1em;position:relative}
+.resumo button.x[aria-pressed="true"] .chk::after{content:'';position:absolute;left:.22em;top:.02em;width:.25em;height:.5em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.caixa label{display:flex;align-items:center;gap:8px;margin:3px 0;cursor:pointer}
+.caixa label input{margin:0 0 0 -2px;accent-color:var(--accent);width:1.05em;height:1.05em}
+.caixa label.off i{opacity:.35}.caixa label.off span{color:var(--muted)}
 .btn-tela{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:.35em .7em;font-size:calc(var(--fs)*.9);cursor:pointer}
 .relogio{text-align:right;font-size:calc(var(--fs)*.9)}
 .relogio b{font:700 calc(var(--fs)*2.1) 'Barlow Semi Condensed';display:block;line-height:1}
@@ -70,7 +84,7 @@ aside{background:#f6f8fa;overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
 .card .novo{display:inline-block;margin-left:.5em;font-size:.75em;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:0 .4em;vertical-align:middle}
 .card:hover,.card.on{box-shadow:0 0 0 2px var(--focus)}
 .card.expiring{border-left-color:var(--expiring)}
-.card.expired{border-left-color:var(--expired);background:#fdf3f2}
+.card.expired{border-left-color:var(--expired);background:var(--expired-card)}
 .card .t{font-weight:700;font-size:1.1em}.card .f{margin-top:.15em}
 .card .h{font-size:.92em;color:var(--muted);margin-top:.2em}.card .r{font-weight:700;color:var(--text)}
 .card .c{font-size:.88em;color:var(--muted);margin-top:.3em;line-height:1.4}
@@ -86,7 +100,7 @@ aside{background:#f6f8fa;overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
 <body>
 <header>
   <h1>Alertas Meteorológicos Vigentes — Minas Gerais<small>Sala de Situação · IGAM / SIMGE</small></h1>
-  <div class="resumo"><div class="e"><b id="nE">–</b>perto de vencer</div><div class="a"><b id="nA">–</b>vigentes</div><div class="x"><b id="nX">–</b>vencidos hoje</div></div>
+  <div class="resumo"><div class="e"><b id="nE">–</b>perto de vencer</div><div class="a"><b id="nA">–</b>vigentes</div><button class="x" id="btnVencidos" aria-pressed="false" title="Mostrar ou ocultar no mapa e na lista os alertas que venceram hoje"><b id="nX">–</b><span class="chk"></span>vencidos hoje</button></div>
   <button class="btn-tela" id="btnTela" title="Tela cheia (videowall)">⛶ Tela cheia</button>
   <div class="relogio"><b id="clock">--:--</b><span class="status" id="status">Carregando…</span></div>
 </header>
@@ -106,6 +120,12 @@ var API_URL='https://script.google.com/macros/s/AKfycbwP2WbNGjwPgJqWiA6XzVLSkSiT
 var DADOS='https://sala-situacao-igam.github.io/ferramentas-meteorologia/';   // contornos (mesmos da ferramenta)
 var BUSCA_MS=60000, REPINTA_MS=30000, PERTO_MS=30*60000;
 var NOVO_MS=15*60000;   // selo "NOVO" nos alertas emitidos há menos de 15 min
+// ESQUEMA DE CORES (v1.4): preenchimento e contorno no mapa, número no cabeçalho, fundo do cartão, opacidade no mapa.
+// VÍNCULO: manter igual às cores da ferramenta de Alertas (página de plantão).
+var ESQUEMA={
+  alerted: {fill:'#d9534f',borda:'#6e1717',hdr:'#ff8a85',card:'#ffffff',op:0.82},   // vigente: vermelho
+  expiring:{fill:'#d4a017',borda:'#6b4f00',hdr:'#e8b83a',card:'#ffffff',op:0.82},   // perto de vencer: amarelo ocre
+  expired: {fill:'#a0a8ae',borda:'#5c656c',hdr:'#c5ccd1',card:'#f3f5f6',op:0.70}};  // vencido hoje: cinza
 var CIDADES_REF=['Almenara','Barbacena','Belo Horizonte','Buritis','Campos Altos','Carneirinho','Curvelo','Diamantina','Divinópolis',
   'Extrema','Governador Valadares','Ipatinga','Itamonte','Januária','Juiz de Fora','Manhuaçu','Montes Claros','Paracatu','Patos de Minas',
   'Pirapora','Poços de Caldas','Teófilo Otoni','Uberaba','Uberlândia','Viçosa'];   // = CIDADES_REF da ferramenta de Alertas
@@ -118,7 +138,10 @@ var FUSO='America/Sao_Paulo';
 var fmtH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,hour:'2-digit',minute:'2-digit'});
 var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 function inicioHoje(){return new Date(new Intl.DateTimeFormat('en-CA',{timeZone:FUSO}).format(new Date())+'T00:00:00-03:00').getTime();}
-var state={alertas:[],foco:null,ok:false,ultima:0};
+var state={alertas:[],foco:null,ok:false,ultima:0,verVencidos:false};   // vencidos hoje: ocultos por padrão (não guardado)
+(function(){var r=document.documentElement.style,n={alerted:'active',expiring:'expiring',expired:'expired'};
+  Object.keys(n).forEach(function(k){r.setProperty('--'+n[k],ESQUEMA[k].fill);r.setProperty('--'+n[k]+'-hdr',ESQUEMA[k].hdr);});
+  r.setProperty('--expired-card',ESQUEMA.expired.card);})();
 // grupos recolhidos: lembrados neste navegador (videowall reabre do mesmo jeito)
 var fechados={};
 try{fechados=JSON.parse(localStorage.getItem('alertasVigentesFechados')||'{}')||{};}catch(e){fechados={};}
@@ -161,8 +184,16 @@ var BotaoMG=L.Control.extend({options:{position:'topleft'},onAdd:function(){var 
 new BotaoMG().addTo(map);
 var leg=L.control({position:'bottomleft'});
 leg.onAdd=function(){var d=L.DomUtil.create('div','caixa');d.innerHTML='<div><i style="background:var(--active)"></i>Alerta vigente</div>'+
-  '<div><i style="background:var(--expiring)"></i>Perto de vencer (≤ 30 min)</div><div><i style="background:var(--expired)"></i>Vencido hoje</div>';return d;};
+  '<div><i style="background:var(--expiring)"></i>Perto de vencer (≤ 30 min)</div>'+
+  '<label class="off" id="legVencidos" title="Mostrar ou ocultar os alertas que venceram hoje"><input type="checkbox" id="chkVencidos"><i style="background:var(--expired)"></i><span>Vencido hoje</span></label>';
+  L.DomEvent.disableClickPropagation(d);return d;};
 leg.addTo(map);
+function verVencidos(v){state.verVencidos=!!v;$('btnVencidos').setAttribute('aria-pressed',String(state.verVencidos));
+  var c=$('chkVencidos');if(c)c.checked=state.verVencidos;var l=$('legVencidos');if(l)l.classList.toggle('off',!state.verVencidos);
+  if(!state.verVencidos&&state.foco){var a=state.alertas.find(function(x){return x.id===state.foco;});if(a&&classe(a,Date.now())==='expired')state.foco=null;}
+  pintar();}
+$('btnVencidos').onclick=function(){verVencidos(!state.verVencidos);};
+$('chkVencidos').onchange=function(){verVencidos(this.checked);};
 var vaz=L.control({position:'topright'});
 vaz.onAdd=function(){var d=L.DomUtil.create('div','caixa vazio-mapa');d.id='vazioMapa';d.style.display='none';d.textContent='Nenhum alerta vigente no momento.';return d;};
 vaz.addTo(map);
@@ -171,7 +202,7 @@ function carregar(url){return new Promise(function(ok,falha){var s=document.crea
 
 var munLayer=null,camadaPorNome=new Map(),featurePorNome=new Map();
 var ESTILO_BASE={pane:'mun',color:'#8a9aa5',weight:0.5,opacity:0.8,fillColor:'#ffffff',fillOpacity:0};
-var COR={alerted:['#f1c34d','#7a5200'],expiring:['#f29f54','#8a4a0c'],expired:['#d9534f','#6e1717']};
+
 
 carregar(DADOS+'alertas/data/municipios.js').then(function(){
   var GEO=window.MUNICIPIOS_MG;
@@ -212,17 +243,19 @@ carregar(DADOS+'tempo-severo/data/brasil_estados.js').then(function(){
 var RANK={alerted:3,expiring:2,expired:1},ROTULO={alerted:'Vigente',expiring:'Perto de vencer',expired:'Vencido'};
 function classe(a,t){if(!a.venceEm)return'alerted';var r=a.venceEm-t;return r<=0?'expired':(r<=PERTO_MS?'expiring':'alerted');}
 function visiveis(){var h=inicioHoje();return state.alertas.filter(function(a){return a.venceEm&&a.venceEm>=h;});}
+// o que aparece no mapa e na dica: sem os vencidos quando o filtro está desligado
+function noMapa(t){return visiveis().filter(function(a){return state.verVencidos||classe(a,t)!=='expired';});}
 function restante(ms){var m=Math.max(0,Math.round(ms/60000));if(m<60)return m+' min';return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min';}
 
 function pintar(){
   var t=Date.now(),cls=new Map(),vis=visiveis();
-  vis.forEach(function(a){var c=classe(a,t);a.cidades.forEach(function(n){if(!cls.has(n)||RANK[c]>RANK[cls.get(n)])cls.set(n,c);});});
+  noMapa(t).forEach(function(a){var c=classe(a,t);a.cidades.forEach(function(n){if(!cls.has(n)||RANK[c]>RANK[cls.get(n)])cls.set(n,c);});});
   var foco=state.foco&&vis.find(function(a){return a.id===state.foco;}),fs=foco?new Set(foco.cidades):null;
   camadaPorNome.forEach(function(l,n){
     var c=cls.get(n);
     if(!c){l.setStyle(ESTILO_BASE);return;}
     var em=fs&&fs.has(n),apag=fs&&!em;
-    l.setStyle({color:em?'#1872ad':COR[c][1],weight:em?2.6:1.3,opacity:1,fillColor:COR[c][0],fillOpacity:apag?0.3:0.82});
+    var e=ESQUEMA[c];l.setStyle({color:em?'#1872ad':e.borda,weight:em?2.6:1.3,opacity:1,fillColor:e.fill,fillOpacity:apag?0.3:e.op});
     if(em)l.bringToFront();
   });
   var vig=vis.filter(function(a){return classe(a,t)!=='expired';}).length,vz=$('vazioMapa');
@@ -237,11 +270,12 @@ function desenharLista(vis,t){
   // 04/12/2026: em todos os grupos, o alerta emitido por último fica em cima
   ['expiring','alerted','expired'].forEach(function(k){gr[k].sort(function(x,y){return y.emitidoEm-x.emitidoEm||y.venceEm-x.venceEm;});});
   $('nE').textContent=gr.expiring.length;$('nA').textContent=gr.alerted.length;$('nX').textContent=gr.expired.length;
+  var grupos=state.verVencidos?['expiring','alerted','expired']:['expiring','alerted'];
   var cor={alerted:'var(--active)',expiring:'var(--expiring)',expired:'var(--expired)'};
   var tit={alerted:'Vigentes',expiring:'Perto de vencer',expired:'Vencidos hoje'};
   var vz={alerted:'Nenhum alerta vigente.',expiring:'Nenhum alerta perto de vencer.',expired:'Nenhum alerta vencido hoje.'};
   var html='';
-  ['expiring','alerted','expired'].forEach(function(k){
+  grupos.forEach(function(k){
     html+='<div class="grupo'+(fechados[k]?' fechado':'')+'" data-g="'+k+'"><h2 role="button" tabindex="0" aria-expanded="'+!fechados[k]+'" title="Recolher / expandir"><span class="seta">▾</span><i style="background:'+cor[k]+'"></i>'+tit[k]+'<span class="n">'+gr[k].length+'</span></h2><div class="itens">';
     if(!gr[k].length)html+='<div class="vazio">'+(state.ok?vz[k]:'Carregando…')+'</div>';
     gr[k].forEach(function(a){
@@ -271,7 +305,7 @@ function desenharLista(vis,t){
 
 function dica(n){
   var t=Date.now(),lin=[];
-  visiveis().forEach(function(a){if(a.cidades.indexOf(n)>=0)lin.push('<div>'+ROTULO[classe(a,t)]+' — '+esc(a.tipo||'Alerta')+(a.fenomenos?' ('+esc(a.fenomenos)+')':'')+' · até '+fmtH.format(a.venceEm)+'</div>');});
+  noMapa(t).forEach(function(a){if(a.cidades.indexOf(n)>=0)lin.push('<div>'+ROTULO[classe(a,t)]+' — '+esc(a.tipo||'Alerta')+(a.fenomenos?' ('+esc(a.fenomenos)+')':'')+' · até '+fmtH.format(a.venceEm)+'</div>');});
   return '<b>'+esc(n)+'</b>'+(lin.length?lin.join(''):'<div>Sem alerta</div>');
 }
 
