@@ -15,7 +15,7 @@
   Mapa: OpenStreetMap só dentro de Minas, estados vizinhos e as 25 cidades de referência da ferramenta de Alertas.
   Contornos: arquivos publicados em sala-situacao-igam.github.io/ferramentas-meteorologia (mesmos da ferramenta).
   Classes = página de plantão (alertas/app-drive.js → classeDoAlerta): vigente | perto de vencer (≤ 30 min) | vencido.
-  v1.4 (16/12/2026): cores novas (vigente vermelho, perto de vencer amarelo ocre, vencido apagado) em ESQUEMA, no script.
+  v1.4 (16/12/2026): cores novas em ESQUEMA, no script: vigente vermelho; perto de vencer o mesmo vermelho, transparente; vencido cinza transparente.
   Vencidos: só os que venceram HOJE (a partir de 00:00, Brasília). A lista zera à meia-noite.
   Vencidos hoje ficam OCULTOS por padrão (mapa e lista); o botão no topo ou a caixa na legenda mostra/oculta.
   A escolha não é guardada: ao abrir ou recarregar a página, volta a ficar oculto.
@@ -25,8 +25,8 @@
 -->
 <style>
 :root{--nav:#12384f;--accent:#1872ad;--line:#d4dee5;--text:#20313d;--muted:#6d7e89;
-  --active:#d9534f;--expiring:#d4a017;--expired:#a0a8ae;--focus:#1872ad;
-  --active-hdr:#ff8a85;--expiring-hdr:#e8b83a;--expired-hdr:#c5ccd1;--expired-card:#f3f5f6}   /* valores reais: ESQUEMA, no script */
+  --active:#d9534f;--expiring:#f0bab9;--expired:#d0d4d6;--focus:#1872ad;
+  --active-hdr:#ff8a85;--expiring-hdr:#f4b4b1;--expired-hdr:#c5ccd1;--expired-card:#f3f5f6}   /* valores reais: ESQUEMA, no script */
 *{box-sizing:border-box}button{font-family:inherit}
 html,body{margin:0;height:100%;font-family:Barlow,system-ui,sans-serif;color:var(--text);background:#e9eff3}
 /* Videowall: tudo escala com a altura da tela (vh), com mínimo para notebook */
@@ -150,8 +150,8 @@ var NOVO_MS=15*60000;   // selo "NOVO" nos alertas emitidos há menos de 15 min
 // VÍNCULO: manter igual às cores da ferramenta de Alertas (página de plantão).
 var ESQUEMA={
   alerted: {fill:'#d9534f',borda:'#6e1717',hdr:'#ff8a85',card:'#ffffff',op:0.82},   // vigente: vermelho
-  expiring:{fill:'#d4a017',borda:'#6b4f00',hdr:'#e8b83a',card:'#ffffff',op:0.82},   // perto de vencer: amarelo ocre
-  expired: {fill:'#a0a8ae',borda:'#5c656c',hdr:'#c5ccd1',card:'#f3f5f6',op:0.70}};  // vencido hoje: cinza
+  expiring:{fill:'#d9534f',borda:'#b8433f',hdr:'#f4b4b1',card:'#ffffff',op:0.40,leg:'#f0bab9'},   // perto de vencer: o mesmo vermelho, mais transparente
+  expired: {fill:'#a0a8ae',borda:'#5c656c',hdr:'#c5ccd1',card:'#f3f5f6',op:0.50,leg:'#d0d4d6'}};  // vencido hoje: cinza, transparente
 var CIDADES_REF=['Almenara','Barbacena','Belo Horizonte','Buritis','Campos Altos','Carneirinho','Curvelo','Diamantina','Divinópolis',
   'Extrema','Governador Valadares','Ipatinga','Itamonte','Januária','Juiz de Fora','Manhuaçu','Montes Claros','Paracatu','Patos de Minas',
   'Pirapora','Poços de Caldas','Teófilo Otoni','Uberaba','Uberlândia','Viçosa'];   // = CIDADES_REF da ferramenta de Alertas
