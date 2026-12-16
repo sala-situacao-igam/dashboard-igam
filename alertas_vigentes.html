@@ -19,8 +19,9 @@
   Vencidos: só os que venceram HOJE (a partir de 00:00, Brasília). A lista zera à meia-noite.
   Vencidos hoje ficam OCULTOS por padrão (mapa e lista); o botão no topo ou a caixa na legenda mostra/oculta.
   A escolha não é guardada: ao abrir ou recarregar a página, volta a ficar oculto.
-  Rodapé com as logos do projeto (IGAM, APPA, apoio Reparação Rio Doce): fica visível também em tela cheia.
-  Logos copiadas de ferramentas-meteorologia/assets (mesmos arquivos do site de ferramentas).
+  Rodapé com as logos do projeto (IGAM, APPA, SIMGE e apoio Reparação Rio Doce), lado a lado e alinhadas à esquerda,
+  com o texto do Acordo logo depois (embaixo do mapa, não da lista); fica visível também em tela cheia.
+  Logos copiadas de ferramentas-meteorologia/assets (a do SIMGE recortada: sem margem branca e sem a moldura).
   VÍNCULO: se mudar classeDoAlerta, CIDADES_REF ou as cores na ferramenta, atualizar aqui.
 -->
 <style>
@@ -55,15 +56,17 @@ header h1 small{display:block;font:400 calc(var(--fs)*.9) Barlow;opacity:.75}
 main{display:grid;grid-template-columns:1fr 10px var(--lado,clamp(380px,28vw,900px));height:calc(100% - var(--hdr) - var(--rod))}
 /* rodapé com as logos do projeto (também em tela cheia) */
 .rodape{height:var(--rod);background:#fff;border-top:1px solid var(--line);border-bottom:calc(var(--rod)*.045) solid var(--nav);
-  display:flex;align-items:center;gap:2.2vw;padding:0 1.6vw;overflow:hidden}
-.rodape .logos{display:flex;align-items:center;gap:2.4vw}
+  display:flex;align-items:center;gap:1.8vw;padding:calc(var(--rod)*.08) 1.4vw;overflow:hidden;
+  padding-right:calc(var(--lado,clamp(380px,28vw,900px)) + 10px + 1.4vw)}   /* nada embaixo da lista de alertas */
+.rodape .logos{display:flex;align-items:center;gap:1.8vw;flex:0 0 auto}
 .rodape .logos img{height:calc(var(--rod)*.62);width:auto;display:block}
 .rodape .logos img.appa{height:calc(var(--rod)*.56)}
-.rodape .apoio{display:flex;align-items:center;gap:1.1vw;margin-left:auto;min-width:0}
+.rodape .logos img.simge{height:calc(var(--rod)*.5)}
+.rodape .apoio{display:flex;align-items:center;gap:1.1vw;min-width:0}
 .rodape .apoio .marca{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--rod)*.03)}
 .rodape .apoio .rot{font:700 calc(var(--fs)*.62) Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rodape .apoio img{height:calc(var(--rod)*.56);width:auto;display:block}
-.rodape .apoio p{margin:0;max-width:44em;font-size:calc(var(--fs)*.78);line-height:1.4;color:var(--text)}
+.rodape .apoio p{margin:0;max-width:44em;min-width:0;font-size:calc(var(--fs)*.74);line-height:1.35;color:var(--text)}
 /* divisória arrastável entre o mapa e a lista (duplo clique volta ao tamanho padrão) */
 .divisor{cursor:col-resize;background:#e3e9ee;border-left:1px solid var(--line);border-right:1px solid var(--line);position:relative;touch-action:none;z-index:500}
 .divisor::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:56px;margin-top:-28px;border-radius:3px;background:repeating-linear-gradient(#9aabb7 0 2px,transparent 2px 6px)}
@@ -125,14 +128,15 @@ aside{background:#f6f8fa;overflow:auto;padding:1vh 1vw;font-size:var(--fs)}
   <aside id="lista"></aside>
 </main>
 <footer class="rodape">
-  <div class="logos">
-    <img src="assets/logo_igam.png" alt="IGAM – Instituto Mineiro de Gestão das Águas">
-    <img class="appa" src="assets/logo_appa.png" alt="APPA Cultura &amp; Patrimônio">
-  </div>
-  <div class="apoio">
-    <div class="marca"><span class="rot">Apoio</span><img src="assets/logo_reparacao_rio_doce.png" alt="Reparação Rio Doce"></div>
-    <p>Iniciativa realizada com recursos do Acordo de Reparação do Rio Doce, firmado em decorrência do rompimento da Barragem de Fundão, da Samarco S.A. O rompimento, ocorrido em 5 de novembro de 2015, tirou a vida de 19 pessoas.</p>
-  </div>
+    <div class="logos">
+      <img src="assets/logo_igam.png" alt="IGAM – Instituto Mineiro de Gestão das Águas">
+      <img class="appa" src="assets/logo_appa.png" alt="APPA Cultura &amp; Patrimônio">
+      <img class="simge" src="assets/logo_simge.png" alt="SIMGE – Sistema de Meteorologia e Recursos Hídricos de Minas Gerais">
+    </div>
+    <div class="apoio">
+      <div class="marca"><span class="rot">Apoio</span><img src="assets/logo_reparacao_rio_doce.png" alt="Reparação Rio Doce"></div>
+      <p>Iniciativa realizada com recursos do Acordo de Reparação do Rio Doce, firmado em decorrência do rompimento da Barragem de Fundão, da Samarco S.A. O rompimento, ocorrido em 5 de novembro de 2015, tirou a vida de 19 pessoas.</p>
+    </div>
 </footer>
 
 <script>
@@ -179,8 +183,9 @@ window.addEventListener('resize',function(){setTimeout(function(){map.invalidate
 (function(){
   var main=document.querySelector('main'),div=$('divisor'),CHAVE='alertasVigentesLargura';
   function aplicar(px){
-    if(px==null){main.style.removeProperty('--lado');}
-    else{px=Math.max(260,Math.min(px,main.clientWidth-320));main.style.setProperty('--lado',px+'px');}
+    var raiz=document.documentElement.style;   // em :root: a grade e o rodapé usam a mesma largura da lista
+    if(px==null){raiz.removeProperty('--lado');}
+    else{px=Math.max(260,Math.min(px,main.clientWidth-320));raiz.setProperty('--lado',px+'px');}
     map.invalidateSize();
   }
   try{var g=parseFloat(localStorage.getItem(CHAVE));if(g){aplicar(g);map.fitBounds(MG_BOUNDS);}}catch(e){}
@@ -189,7 +194,7 @@ window.addEventListener('resize',function(){setTimeout(function(){map.invalidate
   div.addEventListener('pointermove',function(e){if(!ativo)return;var r=main.getBoundingClientRect();aplicar(r.right-e.clientX-5);});
   div.addEventListener('pointerup',function(){if(!ativo)return;ativo=false;div.classList.remove('arrastando');document.body.classList.remove('arrastando');
     map.fitBounds(MG_BOUNDS);   // recentraliza Minas no novo tamanho do mapa
-    var v=main.style.getPropertyValue('--lado');try{if(v)localStorage.setItem(CHAVE,parseFloat(v));}catch(e){}});
+    var v=document.documentElement.style.getPropertyValue('--lado');try{if(v)localStorage.setItem(CHAVE,parseFloat(v));}catch(e){}});
   div.addEventListener('dblclick',function(){aplicar(null);map.fitBounds(MG_BOUNDS);try{localStorage.removeItem(CHAVE);}catch(e){}});
 })();
 
