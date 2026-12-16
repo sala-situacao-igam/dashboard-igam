@@ -146,6 +146,7 @@ var DADOS='https://sala-situacao-igam.github.io/ferramentas-meteorologia/';   //
 var BUSCA_MS=60000, REPINTA_MS=30000, PERTO_MS=30*60000;
 var NOVO_MS=15*60000;   // selo "NOVO" nos alertas emitidos há menos de 15 min
 // ESQUEMA DE CORES (v1.4): preenchimento e contorno no mapa, número no cabeçalho, fundo do cartão, opacidade no mapa.
+// leg (opcional): cor da legenda e da lista quando o mapa usa transparência (= fill sobre branco com a opacidade op).
 // VÍNCULO: manter igual às cores da ferramenta de Alertas (página de plantão).
 var ESQUEMA={
   alerted: {fill:'#d9534f',borda:'#6e1717',hdr:'#ff8a85',card:'#ffffff',op:0.82},   // vigente: vermelho
@@ -165,7 +166,7 @@ var fmtDH=new Intl.DateTimeFormat('pt-BR',{timeZone:FUSO,day:'2-digit',month:'2-
 function inicioHoje(){return new Date(new Intl.DateTimeFormat('en-CA',{timeZone:FUSO}).format(new Date())+'T00:00:00-03:00').getTime();}
 var state={alertas:[],foco:null,ok:false,ultima:0,verVencidos:false};   // vencidos hoje: ocultos por padrão (não guardado)
 (function(){var r=document.documentElement.style,n={alerted:'active',expiring:'expiring',expired:'expired'};
-  Object.keys(n).forEach(function(k){r.setProperty('--'+n[k],ESQUEMA[k].fill);r.setProperty('--'+n[k]+'-hdr',ESQUEMA[k].hdr);});
+  Object.keys(n).forEach(function(k){r.setProperty('--'+n[k],ESQUEMA[k].leg||ESQUEMA[k].fill);r.setProperty('--'+n[k]+'-hdr',ESQUEMA[k].hdr);});
   r.setProperty('--expired-card',ESQUEMA.expired.card);})();
 // grupos recolhidos: lembrados neste navegador (videowall reabre do mesmo jeito)
 var fechados={};
